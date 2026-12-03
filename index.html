@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="План ЕГЭ">
+<meta name="theme-color" content="#F2F4F8">
+<title>План ЕГЭ 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Onest:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky top bar with 4 tabs; Day view = timeline (left) + side panel (right), stacks on phones. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --ink:#16202E; --muted:#5A6678; --line:#DCE1E9; --soft:#EAEEF4;
+  --accent:#1F4FD8; --on-accent:#FFFFFF;
+  --math:#2A5BD7; --bio:#1C8556; --rus:#C0412D; --book:#7A4DB5; --test:#0C7A84; --dog:#A5601A; --home:#6B6F3A; --body:#5A6678;
+  --font:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E131A; --surface:#161D27; --ink:#E6EBF2; --muted:#93A0B3; --line:#263040; --soft:#1D2633;
+  --accent:#86A6FF; --on-accent:#0E131A;
+  --math:#86A6FF; --bio:#62CC98; --rus:#FF917E; --book:#BA9EEC; --test:#56C6D0; --dog:#E4A760; --home:#C2C77A; --body:#93A0B3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E131A; --surface:#161D27; --ink:#E6EBF2; --muted:#93A0B3; --line:#263040; --soft:#1D2633;
+  --accent:#86A6FF; --on-accent:#0E131A;
+  --math:#86A6FF; --bio:#62CC98; --rus:#FF917E; --book:#BA9EEC; --test:#56C6D0; --dog:#E4A760; --home:#C2C77A; --body:#93A0B3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:12px max(16px,env(safe-area-inset-left,0px)) 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.brand h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav.tabs button{background:none;border:0;padding:9px 14px;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--accent)}
+main{padding-top:20px}
+.daybar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:16px}
+.daybar h2{margin:0;font-size:20px;font-weight:700;flex:1 1 220px;min-width:0;text-wrap:balance}
+.daybar .ctl{display:flex;gap:6px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--muted)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.chip.ph{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.side{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 108px)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.panel h3{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 6px}
+.bar>i{display:block;height:100%;background:var(--bio);border-radius:99px;transition:width .25s}
+.big{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.focus{display:flex;flex-direction:column;gap:9px}
+.focus div{display:grid;grid-template-columns:8px 1fr;gap:0 10px}
+.focus b{display:block;font-weight:600;font-size:14px}
+.focus small{color:var(--muted);font-size:12px}
+.dot{width:8px;border-radius:4px;background:var(--body);align-self:stretch}
+.tl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:0 12px;align-items:start;padding:12px 8px 12px 14px;border-top:1px solid var(--line);cursor:pointer;background:var(--surface)}
+.row:first-child{border-top:0}
+.row .tm{font-family:var(--mono);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;padding-top:1px}
+.row .tm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.row h4{margin:0;font-size:15px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.row p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+.row .extra{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.pill{font-size:11px;font-weight:700;letter-spacing:.03em;padding:2px 8px;border-radius:99px;color:var(--c,var(--body));background:color-mix(in srgb,var(--c,var(--body)) 14%,var(--surface))}
+.c-math{--c:var(--math)}.c-bio{--c:var(--bio)}.c-rus{--c:var(--rus)}.c-book{--c:var(--book)}.c-test{--c:var(--test)}.c-dog{--c:var(--dog)}.c-home{--c:var(--home)}.c-rev{--c:var(--accent)}.c-mock{--c:var(--rus)}
+.row.ev-mock{background:color-mix(in srgb,var(--rus) 6%,var(--surface))}
+.row.now{background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:inset 0 0 0 1.5px var(--accent)}
+.row.is-done h4,.row.is-done p{opacity:.5}
+.row.is-done h4 .t{text-decoration:line-through}
+.ck{width:30px;height:30px;border-radius:8px;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;justify-self:end;padding:0}
+.ck svg{width:16px;height:16px;opacity:0}
+.is-done .ck{background:var(--bio);border-color:var(--bio)}
+.is-done .ck svg{opacity:1;color:#fff}
+.rv{display:flex;gap:8px;align-items:baseline;font-size:13.5px;color:var(--ink)}
+.rv em{font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--accent);min-width:34px}
+.rv span.s{color:var(--muted);font-size:12px}
+.note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--rus) 10%,var(--surface));font-size:14px}
+.note.rest{background:color-mix(in srgb,var(--book) 10%,var(--surface))}
+.week{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.wd{display:grid;grid-template-columns:96px minmax(0,1fr) 90px;gap:4px 14px;padding:14px 16px;border-top:1px solid var(--line);background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;width:100%}
+.wd:first-child{border-top:0}
+.wd:hover{background:var(--soft)}
+.wd .dn{font-weight:700}.wd .dn small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+.wd ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:13.5px;min-width:0}
+.wd li span{color:var(--muted);font-size:12px;margin-right:6px}
+.wd.today .dn{color:var(--accent)}
+.pc{font-variant-numeric:tabular-nums;text-align:right;font-weight:700}
+.sub{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.sub button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 14px;font-weight:600;font-size:13.5px}
+.sub button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:16px}
+.tbl h3{margin:0;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px}
+.tbl td{padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+.tbl tr:first-child td{border-top:0}
+.tbl td.d{white-space:nowrap;color:var(--muted);font-family:var(--mono);font-size:12.5px;width:1%}
+.tbl td.n{white-space:nowrap;color:var(--muted);text-align:right;width:1%}
+.help{max-width:720px}
+.help h2{font-size:18px;margin:24px 0 8px}
+.help h2:first-child{margin-top:0}
+.help p,.help li{color:var(--ink)}
+.help ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.help .tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.badge{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:99px;background:var(--rus);color:#fff;font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
+.row.tail{cursor:default;grid-template-columns:76px minmax(0,1fr) auto;align-items:center}
+.tb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tb .btn{padding:6px 10px;font-size:13px}
+@media (max-width:560px){.row.tail{grid-template-columns:62px minmax(0,1fr)}.tb{grid-column:2;justify-content:flex-start}}
+@media (max-width:820px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .side{position:static;order:-1}
+  .wd{grid-template-columns:76px minmax(0,1fr) 52px}
+}
+@media (max-width:420px){.row{grid-template-columns:58px minmax(0,1fr) 40px;gap:0 8px;padding-left:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>:root{color-scheme:light}html{-webkit-text-size-adjust:100%}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><h1>План ЕГЭ 2027</h1><span>Математика (профиль) · Биология · Русский язык</span></div>
+    <nav class="tabs" id="tabs" aria-label="Разделы">
+      <button data-view="day">День</button><button data-view="week">Неделя</button><button data-view="tails">Хвосты<span class="badge" id="tb" hidden></span></button><button data-view="plan">Темы</button><button data-view="help">Памятка</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- dates ---------- */
+var pad=function(n){return String(n).padStart(2,"0")};
+var key=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+var mk=function(y,m,d){return new Date(y,m-1,d)};
+var addDays=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+var diffDays=function(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)};
+var START=mk(2026,12,4), P2=mk(2027,3,1), P3=mk(2027,5,1), EXAM=mk(2027,5,25), MOCK0=mk(2026,12,17);
+var WD=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+var WDS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
+var MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+var MONS=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+var fmt=function(d){return d.getDate()+" "+MON[d.getMonth()]};
+var fmtS=function(d){return d.getDate()+" "+MONS[d.getMonth()]};
+var today=function(){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+var PHASE_NAME={1:"Фаза 1: повторение базы и часть 1",2:"Фаза 2: часть 2 и сочинение",3:"Фаза 3: варианты на время"};
+var phaseOf=function(d){return d>=P3?3:d>=P2?2:1};
+var phaseStart=function(p){return p===1?START:p===2?P2:P3};
+
+/* ---------- day types ---------- */
+function dayType(d){
+  if(d.getDay()===0) return "rest";
+  var df=diffDays(MOCK0,d);
+  if(df>=0 && df%14<3) return "mock";
+  if(d.getDay()===3 && d.getDate()<=7 && diffDays(START,d)>=0) return "essay";
+  return "study";
+}
+function regIndex(d,ps){
+  var n=0, x=new Date(ps.getTime());
+  while(x<d){var t=dayType(x); if(t==="study"||t==="essay") n++; x=addDays(x,1)}
+  return n;
+}
+
+/* ---------- curriculum ---------- */
+var L={1:{
+mathA:[
+{t:"Планиметрия: треугольники, площади (№1)",d:2},{t:"Окружности и четырёхугольники (№1)",d:2},{t:"Векторы (№2)",d:2},
+{t:"Стереометрия: призмы, пирамиды, объёмы (№3)",d:3},{t:"Тела вращения: цилиндр, конус, шар (№3)",d:2},
+{t:"Вероятность: классическое определение (№4)",d:2},{t:"Вероятность: сложные события и формулы (№5)",d:3},
+{t:"Уравнения: линейные, квадратные, рациональные, иррациональные (№6)",d:3},{t:"Показательные и логарифмические уравнения (№6)",d:2},
+{t:"Тригонометрия: формулы и вычисления (№7)",d:3},{t:"Степени, корни, логарифмы: преобразования (№7)",d:3},
+{t:"Производная: геометрический смысл, график (№8)",d:2},{t:"Прикладные задачи с формулами (№9)",d:2},
+{t:"Текстовые задачи: движение и работа (№10)",d:3},{t:"Текстовые задачи: проценты, смеси, сплавы (№10)",d:2},
+{t:"Графики функций: линейная, квадратичная, гипербола, логарифм (№11)",d:3},{t:"Наибольшее и наименьшее значение функции (№12)",d:3}],
+mathB:[
+{t:"Тригонометрические уравнения (№13)",d:4},{t:"Отбор корней на промежутке (№13)",d:3},
+{t:"Логарифмические и показательные неравенства (№15)",d:4},{t:"Рациональные неравенства, метод интервалов (№15)",d:3},
+{t:"Стереометрия: сечения, углы, расстояния (№14)",d:6},{t:"Планиметрия: подобие, вписанные углы, площади (№17)",d:6},
+{t:"Экономическая задача: кредиты, дифференцированные платежи (№16)",d:4},{t:"Экономическая задача: вклады и оптимизация (№16)",d:3},
+{t:"Параметры: графический метод (№18)",d:5},{t:"Параметры: аналитический метод (№18)",d:4},{t:"Числа и их свойства (№19)",d:6}],
+bio:[
+{t:"Клетка: химический состав и органоиды",d:3},{t:"Клеточный цикл: митоз и мейоз",d:3},{t:"Обмен веществ: фотосинтез, гликолиз, биосинтез белка",d:4},
+{t:"Генетика: моно- и дигибридное скрещивание",d:3},{t:"Генетика: сцепленное наследование, кроссинговер, группы крови",d:4},{t:"Генетика: родословные и популяции",d:3},
+{t:"Селекция и биотехнология",d:2},{t:"Вирусы, бактерии, грибы, лишайники",d:3},
+{t:"Растения: ткани, органы, размножение",d:4},{t:"Растения: систематика и жизненные циклы",d:4},
+{t:"Животные: простейшие и беспозвоночные",d:4},{t:"Хордовые и систематика",d:3},
+{t:"Человек: опора, движение, кровь, кровообращение",d:4},{t:"Человек: дыхание, пищеварение, выделение",d:4},{t:"Человек: нервная система, анализаторы, гормоны, иммунитет",d:5},
+{t:"Эволюция: доказательства, факторы, микро- и макроэволюция",d:4},{t:"Антропогенез",d:2},{t:"Экология: экосистемы, цепи питания, биосфера",d:4}],
+rus:[
+{t:"Орфоэпия и паронимы",d:2},{t:"Лексические нормы: плеоназм, тавтология, речевые ошибки",d:2},{t:"Морфологические нормы",d:3},{t:"Синтаксические нормы: ошибки в предложениях",d:4},
+{t:"Правописание корней",d:3},{t:"Правописание приставок",d:3},{t:"Правописание суффиксов",d:3},{t:"Окончания глаголов и суффиксы причастий",d:3},
+{t:"НЕ и НИ",d:3},{t:"Слитное, дефисное и раздельное написание",d:3},{t:"Н и НН",d:3},
+{t:"Пунктуация: простое предложение, однородные члены",d:4},{t:"Обособленные члены предложения",d:4},{t:"Вводные слова и обращения",d:3},
+{t:"Сложносочинённые и сложноподчинённые предложения",d:4},{t:"Бессоюзные и сложные предложения с разными видами связи",d:3},
+{t:"Анализ текста: средства связи и значения слов",d:3},{t:"Анализ текста: тропы и фигуры речи",d:3},{t:"Сочинение: структура, проблема, комментарий, позиция автора",d:4}]
+},2:{
+mathA:[
+{t:"Часть 1 на скорость: блок №1–5",d:4},{t:"Часть 1 на скорость: блок №6–9",d:4},{t:"Часть 1 на скорость: блок №10–12",d:4},{t:"Разбор слабых тем части 1 по тетради ошибок",d:6}],
+mathB:[
+{t:"Критерии оценивания части 2: за что снимают баллы",d:3},{t:"№13: доводим уравнение до полного балла",d:4},{t:"№15: нестандартные неравенства",d:4},{t:"№14: стереометрия, оформление решения",d:5},
+{t:"№17: планиметрия повышенной сложности",d:8},{t:"№16: экономические задачи на время",d:6},{t:"№18: параметры, разные типы",d:8},{t:"№19: числа и их свойства, разные типы",d:8}],
+bio:[
+{t:"Часть 2: задачи на биосинтез белка и код ДНК",d:4},{t:"Часть 2: митоз, мейоз и плоидность",d:4},{t:"Часть 2: генетические задачи, сложные типы",d:6},
+{t:"Работа с рисунками, схемами и таблицами",d:4},{t:"Развёрнутые ответы: ботаника и зоология",d:5},{t:"Развёрнутые ответы: человек и эволюция",d:5},{t:"Развёрнутые ответы: экология и общая биология",d:4}],
+rus:[
+{t:"Сочинение: подбор проблем и формулировки",d:3},{t:"Сочинение: аргументы из литературы",d:4},{t:"Сочинение: позиция автора и своя позиция",d:3},
+{t:"Критерии К1–К10: самопроверка сочинения",d:3},{t:"Нормы и орфография: повторение блоками",d:8},{t:"Пунктуация: повторение блоками",d:8}]
+},3:{mathA:[],mathB:[],bio:[],rus:[]}};
+var F={1:{
+mathA:["Сквозное повторение №1–6 по тетради ошибок","Сквозное повторение №7–12 по тетради ошибок","Часть 1 на время, 80 минут"],
+mathB:["Задачи части 2: №13 и №15 вперемешку","Задачи части 2: №14 и №17 вперемешку","Задачи части 2: №16, №18, №19 на выбор"],
+bio:["Сквозное повторение: клетка, генетика","Сквозное повторение: растения, животные","Сквозное повторение: человек, эволюция, экология"],
+rus:["Сквозное повторение: нормы","Сквозное повторение: орфография","Сквозное повторение: пунктуация"]},
+2:{
+mathA:["Часть 1 на время, 80 минут","Разбор слабых тем части 1"],
+mathB:["Часть 2: два задания на время","Часть 2: слабый номер"],
+bio:["Часть 2: смешанные задания","Повторение слабых блоков"],
+rus:["Сочинение: тренировка введения и комментария","Нормы и пунктуация: смешанный блок"]},
+3:{
+mathA:["Вариант: часть 1 на время, разбор","Вариант: часть 1 на время, разбор слабого номера"],
+mathB:["Вариант: часть 2, два номера на время","Вариант: часть 2, слабый номер"],
+bio:["Вариант: часть 1, разбор","Вариант: часть 2, разбор"],
+rus:["Вариант: задания 1–26, разбор","Сочинение по критериям, один абзац"]}};
+var SUBS={mathA:{n:"Математика",c:"math"},mathB:{n:"Математика, часть 2",c:"math"},bio:{n:"Биология",c:"bio"},rus:{n:"Русский язык",c:"rus"}};
+var SKEYS=["mathA","mathB","bio","rus"];
+
+function topic(sub,d){
+  var ph=phaseOf(d), i=Math.max(0,regIndex(d,phaseStart(ph))), acc=0, list=L[ph][sub];
+  for(var k=0;k<list.length;k++){ if(i<acc+list[k].d) return {t:list[k].t,n:i-acc+1,of:list[k].d,rev:true}; acc+=list[k].d }
+  var f=F[ph][sub]; return {t:f[(i-acc)%f.length],n:1,of:1,rev:false};
+}
+var IDMAP={mathA:"mA",mathB:"mB",bio:"bio",rus:"rus"};
+function gone(d,id){var m=mem[key(d)];return !!(m&&(m[id]||m["x_"+id]))}
+function tails(){
+  var out=[],t0=today(),x=START;
+  while(x<t0){
+    var ty=dayType(x);
+    if(ty==="study"||ty==="essay"){
+      SKEYS.forEach(function(sk){if(!gone(x,IDMAP[sk]))out.push({d:x,id:IDMAP[sk],s:sk,t:topic(sk,x).t,tag:SUBS[sk].n})});
+      if(ty==="essay"&&!gone(x,"essay"))out.push({d:x,id:"essay",s:"rus",t:"Сочинение (ежемесячное)",tag:"Русский язык"});
+    } else if(ty==="mock"&&!gone(x,"mock")){
+      out.push({d:x,id:"mock",s:"rus",t:"Пробник: "+MOCKS[diffDays(MOCK0,x)%14][0],tag:"Пробник"});
+    }
+    x=addDays(x,1);
+  }
+  return out;
+}
+function prevStudy(d){ var x=addDays(d,-1), g=0; while(g<4){var t=dayType(x); if(t==="study"||t==="essay") return x; x=addDays(x,-1); g++} return null }
+var REV=[[1,"1 д"],[3,"3 д"],[7,"7 д"],[14,"14 д"],[30,"30 д"]];
+function reviews(d){
+  var map={}, order=[], now={};
+  SKEYS.forEach(function(s){now[topic(s,d).t]=1});
+  REV.forEach(function(r){
+    var dd = r[0]===1 ? prevStudy(d) : addDays(d,-r[0]);
+    if(!dd || dd<START) return;
+    var t=dayType(dd); if(t==="rest"||t==="mock") return;
+    SKEYS.forEach(function(s){
+      var tp=topic(s,dd); if(!tp.rev||now[tp.t]) return;
+      if(dd<today()&&!gone(dd,IDMAP[s])) return;
+      var k=s+tp.t;
+      if(!map[k]){map[k]={t:tp.t,s:s,l:[]};order.push(k)}
+      map[k].l.push(r[1]);
+    });
+  });
+  return order.map(function(k){return map[k]});
+}
+
+/* ---------- daily content ---------- */
+var CHORE={0:"Лёгкая уборка: посуда, мусор, бельё в стирку (30 мин)",1:"Кухня и ванная",2:"Пол: пылесос и влажная уборка",3:"Пыль, зеркала, поверхности",4:"Стирка и глажка",5:"Холодильник и плита",6:"Одна «генеральная» зона: окна, шкаф или балкон"};
+var ERR={1:"Заявка на продукты или доставку на неделю",2:"Оплата счетов, платежи, переводы",3:"Звонки и записи: врач, ветеринар, документы",4:"Заготовки на два дня: нарезка, маринад, базовые блюда",5:"Меню на выходные и список покупок",6:"Покупки, посылки, почта"};
+var TEST={1:["mathA","Математика"],2:["bio","Биология"],3:["rus","Русский язык"],4:["mathA","Математика"],5:["bio","Биология"],6:["rus","Русский язык"]};
+var HOW=" Сначала урок на YouTube с конспектом, потом закрепление задачами в приложении с учебниками.";
+var MOCKS=[["Математика","09:00","12:55","3 ч 55 мин"],["Русский язык","09:00","12:30","3 ч 30 мин"],["Биология","09:00","12:30","3 ч 30 мин"]];
+var E=function(id,a,b,t,d,c,x){return {id:id,a:a,b:b,t:t,d:d||"",c:c||"",x:x||null}};
+
+function buildDay(d){
+  var ty=dayType(d), dw=d.getDay(), ev=[];
+  if(ty==="rest"){
+    return [
+      E("wake","07:30","08:00","Подъём",   "Можно поспать до 8:00. Стакан воды, открыть окно.","body"),
+      E("warm","08:00","08:15","Лёгкая растяжка","Без нагрузки, просто размяться.","body"),
+      E("shower","08:15","08:40","Душ и сборы","","body"),
+      E("dogpack1","08:40","08:50","Собрать собаку","Шлейка, пакеты, вода.","dog"),
+      E("dog1","08:50","09:40","Утренний выгул, долгий","Выгул и прогулка подольше обычного.","dog"),
+      E("break","09:40","10:30","Завтрак","","meal"),
+      E("book","10:30","12:00","Чтение книги","Единственное, что остаётся из подготовки. 90 минут для удовольствия.","book"),
+      E("free1","12:00","13:30","Свободное время","Хобби, прогулка, друзья, что хочется.","rest"),
+      E("lunch","13:30","14:30","Готовка и обед","30 минут на готовку, потом обед.","meal"),
+      E("free2","14:30","17:00","Отдых и время с парнем","Никакой учёбы и никаких тестов.","rest"),
+      E("dogpack2","17:00","17:10","Собрать собаку","","dog"),
+      E("dog2","17:10","18:10","Вечерний выгул, долгий","","dog"),
+      E("clean","18:10","18:40","Лёгкая уборка: до 30 минут",CHORE[0],"home"),
+      E("dinner","18:40","19:40","Готовка и ужин","Готовишь вместе с парнем или одна, без спешки.","meal"),
+      E("free3","19:40","21:40","Свободный вечер","","rest"),
+      E("prep","21:40","22:00","Подготовка к понедельнику","Одежда, сумка, план на день открыт в этой странице. Без повторения тем.","home"),
+      E("sleep","22:30","23:00","Отбой","Телефон на зарядку, свет приглушить, сон в 23:00.","sleep")
+    ];
+  }
+  var tp={}; SKEYS.forEach(function(s){tp[s]=topic(s,d)});
+  var ts=function(s){var o=tp[s]; return o.t+(o.of>1?" (день "+o.n+" из "+o.of+")":"")};
+  ev.push(
+    E("wake","06:30","06:40","Подъём","Стакан воды, проветрить комнату, свет на полную.","body"),
+    E("warm","06:40","07:00","Разминка","15 минут зарядки и 5 минут растяжки.","body"),
+    E("shower","07:00","07:25","Душ и сборы","","body"),
+    E("dogpack1","07:25","07:35","Собрать собаку","Шлейка, пакеты, вода.","dog"),
+    E("dog1","07:35","08:10","Утренний выгул","Выгул и прогулка. Телефон в кармане, без учёбы.","dog"),
+    E("break","08:10","08:40","Завтрак","","meal")
+  );
+  var rv=reviews(d);
+  if(ty==="mock"){
+    var mi=diffDays(MOCK0,d)%14, M=MOCKS[mi];
+    ev.push(E("rev","08:40","09:00","Лёгкая разминка перед пробником","Пролистай свою тетрадь ошибок по предмету. Новых тем сегодня нет.","rev"));
+    ev.push(E("mock","09:00",M[2],"Пробник: "+M[0],"Вариант с сайта ФИПИ или из твоих учебников. Как на экзамене: "+M[3]+", бланки, без телефона, без подсказок, черновик отдельно. Время засекай.","mock"));
+    ev.push(E("mbreak",M[2],"13:00","Перерыв","Вода, проветрить, пройтись по квартире. Ответы пока не смотри.","rest"));
+    ev.push(E("lunch","13:00","14:00","Готовка и обед","30 минут на готовку, потом обед.","meal"));
+    ev.push(E("home","14:00","14:30","Бытовые дела",ERR[dw],"home"));
+    ev.push(E("mreview","14:30","16:30","Проверка и разбор",
+      "Проверь по критериям ФИПИ, посчитай первичные и тестовые баллы, внеси в таблицу пробников. Каждую ошибку запиши в тетрадь ошибок с причиной: не знала, не заметила, вычислительная.","mock"));
+    ev.push(E("mrest","16:30","17:00","Отдых","","rest"));
+  } else {
+    var sh=(dw===6);
+    ev.push(E("rev","08:40","09:00","Повторение пройденного","Вспомни ключевые идеи темы без подсказок. Не вспомнила за минуту, отметь в тетради слабых тем и посмотри конспект.","rev",rv));
+    if(!sh){
+      ev.push(E("mA","09:00","10:30","Математика: тема дня",ts("mathA")+HOW,"math"));
+      ev.push(E("b1","10:30","10:45","Перерыв","Вода, окно, без телефона.","rest"));
+      ev.push(E("mB","10:45","11:45","Математика: часть 2",ts("mathB")+HOW,"math"));
+      ev.push(E("b2","11:45","12:00","Перерыв","Пройтись по квартире, размять шею и плечи.","rest"));
+      ev.push(E("bio","12:00","13:00","Биология",ts("bio")+HOW,"bio"));
+      ev.push(E("lunch","13:00","14:00","Готовка и обед","30 минут на готовку, потом обед.","meal"));
+      ev.push(E("home","14:00","14:30","Бытовые дела",ERR[dw],"home"));
+      ev.push(E("rus","14:30","15:30","Русский язык",ts("rus")+HOW,"rus"));
+      if(ty==="essay"){
+        ev.push(E("b3","15:30","15:40","Перерыв","","rest"));
+        ev.push(E("essay","15:40","17:00","Сочинение (ежемесячное)","Полное сочинение по тексту ФИПИ из банка, 80 минут по таймеру. Ежедневный тест сегодня заменён сочинением.","rus"));
+      } else {
+        var T=TEST[dw];
+        ev.push(E("b3","15:30","15:45","Перерыв","","rest"));
+        ev.push(E("test","15:45","16:30","Тест в приложении","Тест в приложении по теме дня: «"+tp[T[0]].t+"». Таймер 45 минут, без подсказок. Если в приложении тема шире, бери только нужный раздел.","test"));
+        ev.push(E("tfix","16:30","17:00","Разбор ошибок теста","Каждую ошибку в тетрадь ошибок. Одна строка: что перепутала и как правильно.","test"));
+      }
+    } else {
+      var T6=TEST[6];
+      ev.push(E("mA","09:00","10:00","Математика: тема дня",ts("mathA")+HOW,"math"));
+      ev.push(E("b1","10:00","10:15","Перерыв","Вода, окно, без телефона.","rest"));
+      ev.push(E("mB","10:15","11:00","Математика: часть 2",ts("mathB")+HOW,"math"));
+      ev.push(E("b2","11:00","11:15","Перерыв","","rest"));
+      ev.push(E("bio","11:15","12:00","Биология",ts("bio")+HOW,"bio"));
+      ev.push(E("rus","12:00","12:45","Русский язык",ts("rus")+HOW,"rus"));
+      ev.push(E("lunch","12:45","13:45","Готовка и обед","30 минут на готовку, потом обед.","meal"));
+      ev.push(E("home","13:45","14:15","Бытовые дела",ERR[dw],"home"));
+      ev.push(E("test","14:15","15:00","Тест в приложении","Тест в приложении по теме дня: «"+tp[T6[0]].t+"». Таймер 45 минут, без подсказок.","test"));
+      ev.push(E("tfix","15:00","15:30","Разбор ошибок теста","Каждую ошибку в тетрадь ошибок.","test"));
+      ev.push(E("free0","15:30","17:00","Свободное время","Учёба на сегодня закончена.","rest"));
+    }
+  }
+  ev.push(
+    E("dogpack2","17:00","17:15","Собрать собаку","","dog"),
+    E("dog2","17:15","18:00","Вечерний выгул","Предвечерняя прогулка, выгул и воздух.","dog"),
+    E("clean","18:00","19:00","Уборка: не больше часа","Сегодня: "+CHORE[dw]+". Таймер на 60 минут, что не успела, переносится на другой день.","home"),
+    E("cook","19:00","19:30","Готовка ужина","","meal"),
+    E("dinner","19:30","20:15","Ужин","","meal"),
+    E("book","20:15","21:00","Чтение книги для сочинения","Читай 45 минут. После этого три строки в заметки: герой, эпизод или цитата, какая проблема поднята. Это будущие аргументы.","book")
+  );
+  if(ty==="essay") ev.push(E("echeck","21:00","21:30","Самопроверка сочинения","Пройди по критериям К1–К10, отметь, где потеряла баллы.","rus"));
+  else if(ty==="mock") ev.push(E("free","21:00","21:30","Свободное время","","rest"));
+  else ev.push(E("free","21:00","21:30","Свободное время","Парень, сериал, хобби. Без учёбы.","rest"));
+  var recall = dw===6 ? E("recall","21:30","21:45","Итоги недели","Открой вкладку «Неделя». Выпиши 3 самые слабые темы, они пойдут в повторение на следующей неделе.","rev")
+    : E("recall","21:30","21:40","Вечерний мини-повтор","Закрой конспекты и вспомни по памяти, что учила сегодня. 10 минут.","rev");
+  ev.push(recall);
+  ev.push(E("wind","21:45","22:30","Подготовка ко сну","Одежда на завтра, сумка, экраны выключить. Лёгкая растяжка, душ при желании.","body"));
+  ev.push(E("sleep","22:30","23:00","Отбой","Телефон на зарядку, свет приглушить, сон в 23:00.","sleep"));
+  return ev;
+}
+
+/* ---------- storage ---------- */
+var mem={};
+function load(){try{var r=localStorage.getItem("ege27-done");if(r)mem=JSON.parse(r)||{}}catch(e){}}
+function save(){try{localStorage.setItem("ege27-done",JSON.stringify(mem))}catch(e){}}
+function isDone(d,id){var m=mem[key(d)];return !!(m&&m[id])}
+function toggle(d,id){var k=key(d);mem[k]=mem[k]||{};if(mem[k][id])delete mem[k][id];else mem[k][id]=1;save()}
+function countDone(d){var evs=buildDay(d),n=0;evs.forEach(function(e){if(isDone(d,e.id))n++});return [n,evs.length]}
+
+/* ---------- views ---------- */
+var CATN={math:"Математика",bio:"Биология",rus:"Русский",test:"Тест",book:"Книга",rev:"Повтор",mock:"Пробник",dog:"Собака",home:"Быт",meal:"Еда",rest:"Отдых",body:"Утро",sleep:"Сон"};
+var S={view:"day",date:today(),filter:"all"};
+var app=document.getElementById("app");
+var CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
+var typeLabel={study:"Учебный день",mock:"Пробник",essay:"День сочинения",rest:"Выходной"};
+
+function nextOf(from,kind){
+  for(var i=0;i<90;i++){var d=addDays(from,i),t=dayType(d);
+    if(kind==="mock"&&t==="mock"&&diffDays(MOCK0,d)%14===0) return d;
+    if(kind==="essay"&&t==="essay") return d}
+  return null;
+}
+function rel(d,from){var n=diffDays(from,d);return n===0?"сегодня":n===1?"завтра":"через "+n+" дн."}
+
+function viewDay(){
+  var d=S.date, ty=dayType(d), evs=buildDay(d), dn=countDone(d), pct=Math.round(dn[0]/dn[1]*100);
+  var isToday=key(d)===key(today()), nowM=(function(){var n=new Date();return n.getHours()*60+n.getMinutes()})();
+  var toM=function(s){var p=s.split(":");return +p[0]*60+ +p[1]};
+  var h='<div class="daybar"><h2>'+WD[d.getDay()]+", "+fmt(d)+'</h2><div class="ctl">'+
+    '<button class="btn" data-act="prev" aria-label="Предыдущий день">←</button>'+
+    '<button class="btn" data-act="today">Сегодня</button>'+
+    '<button class="btn" data-act="next" aria-label="Следующий день">→</button></div></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px">'+(isToday?'<span class="chip" style="background:var(--accent);color:var(--on-accent)">Сегодня</span>':'')+'<span class="chip">'+typeLabel[ty]+'</span><span class="chip ph">'+PHASE_NAME[phaseOf(d)]+'</span></div>';
+  if(ty==="mock") h+='<div class="note"><b>Сегодня пробник.</b> Новые темы не идут, их место занимает экзаменационная работа и разбор. Темы вернутся завтра.</div>';
+  if(ty==="essay") h+='<div class="note"><b>Первая среда месяца: сочинение.</b> Оно заменяет ежедневный тест.</div>';
+  if(ty==="study"&&d.getDay()===6) h+='<div class="note rest"><b>Суббота: сокращённый день.</b> Каждый предмет идёт в уменьшенном объёме, учёба заканчивается в 15:30.</div>';
+  if(ty==="rest") h+='<div class="note rest"><b>Выходной.</b> Учёбы нет. Остаётся только книга, и читать её можно сколько хочется.</div>';
+  var prevM = diffDays(MOCK0,d)>=0 && diffDays(MOCK0,d)%14===4;
+  if(prevM) h+='<div class="note"><b>После пробников.</b> Добавь к разбору ошибок 20 минут: выбери 3 повторяющиеся причины потери баллов и составь по ним план на неделю.</div>';
+  h+='<div class="grid"><div class="tl" id="tl">';
+  evs.forEach(function(e){
+    var done=isDone(d,e.id), cls="row"+(done?" is-done":"")+(e.c==="mock"?" ev-mock":"");
+    var now=isToday&&nowM>=toM(e.a)&&nowM<toM(e.b); if(now)cls+=" now";
+    var x="";
+    if(e.x&&e.x.length){x='<div class="extra">'+e.x.map(function(r){return '<div class="rv"><em>'+r.l.join(" · ")+'</em><div>'+r.t+' <span class="s">'+SUBS[r.s].n+'</span></div></div>'}).join("")+'</div>'}
+    else if(e.id==="rev"&&ty!=="mock") x='<div class="extra"><div class="rv muted small">Пока повторять нечего. Здесь появятся темы, которые ты уже отметила галочкой.</div></div>';
+    h+='<div class="'+cls+'" data-id="'+e.id+'" role="button" tabindex="0" aria-pressed="'+done+'">'+
+      '<div class="tm">'+e.a+'<small>'+e.b+'</small></div>'+
+      '<div><h4><span class="t">'+e.t+'</span>'+(e.c&&CATN[e.c]?'<span class="pill c-'+e.c+'">'+CATN[e.c]+'</span>':'')+(now?'<span class="pill" style="--c:var(--accent)">сейчас</span>':'')+'</h4>'+
+      (e.d?'<p>'+e.d+'</p>':'')+x+'</div>'+
+      '<button class="ck" tabindex="-1" aria-hidden="true">'+CHECK+'</button></div>';
+  });
+  h+='</div><aside class="side">';
+  h+='<div class="panel"><h3>Выполнено</h3><div class="big" id="pc">'+dn[0]+' из '+dn[1]+'</div><div class="bar"><i id="pb" style="width:'+pct+'%"></i></div><div class="small muted">Нажми на строку, чтобы отметить дело.</div></div>';
+  var tcount=tails().length;
+  if(tcount) h+='<div class="panel"><h3>Хвосты</h3><div class="big">'+tcount+'</div><div class="small muted">Непройденные темы прошлых дней.</div><button class="btn" style="margin-top:10px" data-view="tails">Открыть</button></div>';
+  if(ty==="study"||ty==="essay"){
+    h+='<div class="panel"><h3>Темы дня</h3><div class="focus">'+SKEYS.map(function(s){var o=topic(s,d);
+      return '<div><span class="dot" style="background:var(--'+SUBS[s].c+')"></span><span><small>'+SUBS[s].n+'</small><b>'+o.t+'</b>'+(o.of>1?'<small>день '+o.n+' из '+o.of+'</small>':'')+'</span></div>'}).join("")+'</div></div>';
+  }
+  var nm=nextOf(d,"mock"), ne=nextOf(d,"essay"), left=diffDays(d,EXAM);
+  h+='<div class="panel"><h3>Ближайшее</h3><div class="focus">'+
+    (nm?'<div><span class="dot" style="background:var(--rus)"></span><span><small>Пробник по всем предметам</small><b>'+fmt(nm)+' – '+fmt(addDays(nm,2))+'</b><small>'+rel(nm,d)+'</small></span></div>':'')+
+    (ne?'<div><span class="dot" style="background:var(--book)"></span><span><small>Сочинение</small><b>'+fmt(ne)+'</b><small>'+rel(ne,d)+'</small></span></div>':'')+
+    (left>0?'<div><span class="dot"></span><span><small>До конца мая (ориентир)</small><b>'+left+' дн.</b><small>Даты ЕГЭ сверь на сайте ФИПИ</small></span></div>':'')+
+    '</div></div></aside></div>';
+  return h;
+}
+
+function viewWeek(){
+  var d=S.date, mon=addDays(d,-((d.getDay()+6)%7)), h='<div class="daybar"><h2>Неделя: '+fmtS(mon)+' – '+fmtS(addDays(mon,6))+'</h2><div class="ctl">'+
+    '<button class="btn" data-act="wprev" aria-label="Предыдущая неделя">←</button><button class="btn" data-act="today">Сегодня</button><button class="btn" data-act="wnext" aria-label="Следующая неделя">→</button></div></div><div class="week">';
+  var tk=key(today());
+  for(var i=0;i<7;i++){
+    var x=addDays(mon,i), ty=dayType(x), dn=countDone(x), pc=Math.round(dn[0]/dn[1]*100), li="";
+    if(ty==="study"||ty==="essay"){
+      li=SKEYS.map(function(s){return '<li><span>'+SUBS[s].n+'</span>'+topic(s,x).t+'</li>'}).join("");
+      li+= ty==="essay" ? '<li><span>Вместо теста</span>Сочинение</li>' : '<li><span>Тест по теме</span>'+TEST[x.getDay()][1]+'</li>';
+    } else if(ty==="mock") li='<li><span>Пробник</span>'+MOCKS[diffDays(MOCK0,x)%14][0]+'</li><li><span>После</span>Разбор ошибок</li>';
+    else li='<li>Учёбы нет. Книга и отдых.</li>';
+    h+='<button class="wd'+(key(x)===tk?" today":"")+'" data-date="'+key(x)+'"><div class="dn">'+WDS[x.getDay()]+', '+fmtS(x)+'<small>'+typeLabel[ty]+'</small></div><ul>'+li+'</ul><div class="pc">'+(dn[0]?pc+"%":"")+'</div></button>';
+  }
+  return h+'</div><p class="small muted" style="margin-top:12px">Нажми на день, чтобы открыть его расписание.</p>';
+}
+
+function viewTails(){
+  var ts=tails(), h='<div class="daybar"><h2>Хвосты</h2></div><p class="small muted" style="margin:-6px 0 16px;max-width:620px">Сюда сами попадают блоки прошлых дней, которые ты не отметила. Прошла тему, нажми «Готово». Не будешь её делать, нажми «Не буду».</p>';
+  if(!ts.length) return h+'<div class="panel"><b>Хвостов нет.</b><div class="small muted">Всё за прошедшие дни отмечено.</div></div>';
+  h+='<div class="tl">';
+  ts.forEach(function(o){var k=key(o.d)+"|"+o.id;
+    h+='<div class="row tail"><div class="tm">'+fmtS(o.d)+'<small>'+WDS[o.d.getDay()]+'</small></div><div><h4><span class="t">'+o.t+'</span><span class="pill c-'+SUBS[o.s].c+'">'+o.tag+'</span></h4></div><div class="tb"><button class="btn" data-tdone="'+k+'">Готово</button><button class="btn" data-tskip="'+k+'">Не буду</button></div></div>'});
+  return h+'</div>';
+}
+function viewPlan(){
+  var f=S.filter, h='<div class="daybar"><h2>Темы по датам</h2></div><div class="sub">'+
+    [["all","Все"],["mathA","Математика"],["mathB","Математика, часть 2"],["bio","Биология"],["rus","Русский язык"]].map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
+  [1,2].forEach(function(ph){
+    var ps=phaseStart(ph), pe=addDays(ph===1?P2:P3,-1), days=[], x=ps;
+    while(x<=pe){var t=dayType(x);if(t==="study"||t==="essay")days.push(x);x=addDays(x,1)}
+    SKEYS.forEach(function(s){
+      if(f!=="all"&&f!==s) return;
+      var acc=0, rows="";
+      L[ph][s].forEach(function(it){var a=days[acc],b=days[Math.min(acc+it.d-1,days.length-1)];acc+=it.d;
+        if(a) rows+='<tr><td class="d">'+fmtS(a)+(it.d>1?" – "+fmtS(b):"")+'</td><td>'+it.t+'</td><td class="n">'+it.d+' дн.</td></tr>'});
+      h+='<div class="tbl"><h3><span class="pill c-'+SUBS[s].c+'">'+SUBS[s].n+'</span><span class="muted small">'+PHASE_NAME[ph]+'</span></h3><table>'+rows+'</table></div>';
+    });
+  });
+  h+='<p class="small muted">Фаза 3 (с 1 мая): каждый день вариант или его часть на время и разбор. Тема дня приходит из этого списка автоматически, дни пробников и воскресенья в расчёт не входят.</p>';
+  return h;
+}
+
+function viewHelp(){return '<div class="help">'+
+'<h2>Как пользоваться</h2><ul><li>Основа подготовки: уроки на YouTube плюс приложение с учебниками по темам. Расписание подсказывает тему дня, а уроки и тесты ты берёшь в своих источниках.</li><li>Открывай вкладку «День» утром и вечером. Нажимай на строку, чтобы отметить дело. Отметки хранятся в этом браузере.</li><li>Вкладка «Неделя» показывает темы всей недели и процент выполнения по дням.</li><li>Вкладка «Темы» это весь список тем по датам до конца мая.</li></ul>'+
+'<h2>Как работают повторения</h2><p>Каждая тема возвращается в блок «Повторение» через 1, 3, 7, 14 и 30 дней после изучения. Страница считает это сама, ничего вручную планировать не нужно.</p><div class="tip">Правило проверки: закрой конспект, за минуту вспомни главное. Если не получилось, запиши тему в тетрадь слабых тем и перечитай.</div>'+
+'<h2>Тетрадь ошибок</h2><p>Одна общая тетрадь или файл. Каждая ошибка из ежедневного теста и пробника: задание, причина, правильное решение. Перед пробниками просматривай её вместо новых тем.</p>'+
+'<h2>Пробники и сочинение</h2><ul><li>Пробник раз в две недели по вариантам с сайта ФИПИ и из твоих учебников: четверг математика, пятница русский, суббота биология. Первый 17–19 декабря. В понедельник после него разбор.</li><li>Сочинение раз в месяц, в первую среду. Оно заменяет тест в этот день.</li></ul>'+
+'<h2>Если день сорвался</h2><p>Блоки математики, биологии и русского, которые ты не отметила, сами попадают во вкладку «Хвосты». Пройдёшь тему позже, нажми «Готово». Не будешь делать, нажми «Не буду». Расписание не сдвигается, хвосты ждут отдельно.</p><p>Повторения строятся только по отмеченным темам. Пока тема в хвостах, она в повторение не попадает.</p><p>Сегодняшний день страница определяет по дате на устройстве.</p>'+
+'<h2>Книга «Почтальонша»</h2><p>Осталось около 185 страниц. При 45 минутах в день и 90 минутах в воскресенье это примерно к 9–10 декабря. После финала перечитай свои заметки по героям и проблемам и подбери следующую книгу для аргументов.</p><h2>Режим</h2><p>Подъём 6:30, отбой в 23:00. Пн–пт учёба около 6 часов чистого времени, суббота короче (до 15:30), уборка до часа, готовка обеда и ужина, две прогулки с собакой, воскресенье свободно от учёбы.</p></div>'}
+
+function render(){
+  document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.view===S.view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  app.innerHTML = S.view==="day"?viewDay():S.view==="week"?viewWeek():S.view==="tails"?viewTails():S.view==="plan"?viewPlan():viewHelp();
+  var n=tails().length, b=document.getElementById("tb"); if(b){b.hidden=!n;b.textContent=n}
+}
+function setView(v,keepScroll){S.view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}render();if(!keepScroll)window.scrollTo(0,0)}
+
+document.addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-view],[data-act],[data-id],[data-date],[data-filter],[data-tdone],[data-tskip]"); if(!t) return;
+  if(t.dataset.tdone||t.dataset.tskip){var q=(t.dataset.tdone||t.dataset.tskip).split("|");mem[q[0]]=mem[q[0]]||{};mem[q[0]][(t.dataset.tskip?"x_":"")+q[1]]=1;save();render();return}
+  if(t.dataset.view){setView(t.dataset.view);return}
+  if(t.dataset.act){var a=t.dataset.act;
+    if(a==="prev")S.date=addDays(S.date,-1);else if(a==="next")S.date=addDays(S.date,1);else if(a==="today")S.date=today();
+    else if(a==="wprev")S.date=addDays(S.date,-7);else if(a==="wnext")S.date=addDays(S.date,7);
+    render();return}
+  if(t.dataset.date){var p=t.dataset.date.split("-");S.date=mk(+p[0],+p[1],+p[2]);setView("day");return}
+  if(t.dataset.filter){S.filter=t.dataset.filter;render();return}
+  if(t.dataset.id){toggle(S.date,t.dataset.id);
+    t.classList.toggle("is-done");t.setAttribute("aria-pressed",t.classList.contains("is-done"));
+    var dn=countDone(S.date);document.getElementById("pc").textContent=dn[0]+" из "+dn[1];document.getElementById("pb").style.width=Math.round(dn[0]/dn[1]*100)+"%"}
+});
+document.addEventListener("keydown",function(ev){
+  if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("row")){ev.preventDefault();ev.target.click()}
+});
+var TD=key(today());
+function sync(){var k=key(today()),y=window.scrollY;if(k!==TD){if(key(S.date)===TD)S.date=today();TD=k;render();window.scrollTo(0,y);return}
+  if(S.view==="day"&&key(S.date)===k){render();window.scrollTo(0,y)}}
+setInterval(sync,30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
+window.addEventListener("focus",sync);
+
+load();
+var h0=(location.hash||"").replace("#","");
+S.view=["day","week","tails","plan","help"].indexOf(h0)>-1?h0:"day";
+render();
+window.addEventListener("hashchange",function(){var v=(location.hash||"").replace("#","");if(["day","week","tails","plan","help"].indexOf(v)>-1&&v!==S.view){S.view=v;render()}});
+})();
+</script>
+
+</body>
+</html>
