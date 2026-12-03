@@ -111,6 +111,39 @@ main{padding-top:20px}
 .help p,.help li{color:var(--ink)}
 .help ul{padding-left:20px;display:flex;flex-direction:column;gap:6px}
 .help .tip{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+.col{min-width:0;display:flex;flex-direction:column;gap:14px}
+.in{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:14px}
+textarea.in{resize:vertical;min-height:84px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted);font-weight:600;min-width:0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.form .wide{grid-column:1/-1}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.danger{color:var(--rus)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.tile .big{margin:2px 0}
+.chart{width:100%;height:auto;display:block}
+.chart .gl{stroke:var(--line);stroke-width:1}
+.chart .goal{stroke:var(--accent);stroke-dasharray:5 4;stroke-width:1.5}
+.chart .tx{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.chart .gt{fill:var(--accent);font-size:11px;font-weight:700;font-family:var(--font)}
+.chart .ln{stroke:var(--c);stroke-width:2.2}
+.chart .pt{fill:var(--c);stroke:var(--surface);stroke-width:1.5}
+.sr{display:grid;grid-template-columns:130px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.sr .bar{margin:0}
+.sr span:last-child{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px}
+.item{padding:12px 14px;border-top:1px solid var(--line);display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.item:first-child{border-top:0}
+.item .b{min-width:0}
+.item.dn{opacity:.55}
+.item p{margin:4px 0 0;font-size:13.5px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.item h4{margin:0;font-size:14.5px;font-weight:600;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.acts .btn{padding:5px 10px;font-size:12.5px}
+.ideas{margin:8px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.pg{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:end;margin-top:10px}
+.pg label.f{width:120px}
+.mt{margin-top:14px}
 .badge{display:inline-block;margin-left:6px;min-width:20px;padding:0 6px;border-radius:99px;background:var(--rus);color:#fff;font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .row.tail{cursor:default;grid-template-columns:76px minmax(0,1fr) auto;align-items:center}
 .tb{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -132,7 +165,7 @@ main{padding-top:20px}
   <header class="top">
     <div class="brand"><h1>План ЕГЭ 2027</h1><span>Математика (профиль) · Биология · Русский язык</span></div>
     <nav class="tabs" id="tabs" aria-label="Разделы">
-      <button data-view="day">День</button><button data-view="week">Неделя</button><button data-view="tails">Хвосты<span class="badge" id="tb" hidden></span></button><button data-view="plan">Темы</button><button data-view="help">Памятка</button>
+      <button data-view="day">День</button><button data-view="week">Неделя</button><button data-view="tails">Хвосты<span class="badge" id="tb" hidden></span></button><button data-view="scores">Баллы</button><button data-view="errors">Ошибки</button><button data-view="books">Книги</button><button data-view="plan">Темы</button><button data-view="help">Памятка</button>
     </nav>
   </header>
   <main id="app"></main>
@@ -296,7 +329,7 @@ function buildDay(d){
       E("dogpack1","08:40","08:50","Собрать собаку","Шлейка, пакеты, вода.","dog"),
       E("dog1","08:50","09:40","Утренний выгул, долгий","Выгул и прогулка подольше обычного.","dog"),
       E("break","09:40","10:30","Завтрак","","meal"),
-      E("book","10:30","12:00","Чтение книги","Единственное, что остаётся из подготовки. 90 минут для удовольствия.","book"),
+      E("book","10:30","12:00","Чтение книги","Единственное, что остаётся из подготовки. 90 минут для удовольствия."+BK()+"","book"),
       E("free1","12:00","13:30","Свободное время","Хобби, прогулка, друзья, что хочется.","rest"),
       E("lunch","13:30","14:30","Готовка и обед","30 минут на готовку, потом обед.","meal"),
       E("free2","14:30","17:00","Отдых и время с парнем","Никакой учёбы и никаких тестов.","rest"),
@@ -322,17 +355,17 @@ function buildDay(d){
   var rv=reviews(d);
   if(ty==="mock"){
     var mi=diffDays(MOCK0,d)%14, M=MOCKS[mi];
-    ev.push(E("rev","08:40","09:00","Лёгкая разминка перед пробником","Пролистай свою тетрадь ошибок по предмету. Новых тем сегодня нет.","rev"));
+    ev.push(E("rev","08:40","09:00","Лёгкая разминка перед пробником","Просмотри вкладку «Ошибки» по этому предмету. Новых тем сегодня нет.","rev"));
     ev.push(E("mock","09:00",M[2],"Пробник: "+M[0],"Вариант с сайта ФИПИ или из твоих учебников. Как на экзамене: "+M[3]+", бланки, без телефона, без подсказок, черновик отдельно. Время засекай.","mock"));
     ev.push(E("mbreak",M[2],"13:00","Перерыв","Вода, проветрить, пройтись по квартире. Ответы пока не смотри.","rest"));
     ev.push(E("lunch","13:00","14:00","Готовка и обед","30 минут на готовку, потом обед.","meal"));
     ev.push(E("home","14:00","14:30","Бытовые дела",ERR[dw],"home"));
     ev.push(E("mreview","14:30","16:30","Проверка и разбор",
-      "Проверь по критериям ФИПИ, посчитай первичные и тестовые баллы, внеси в таблицу пробников. Каждую ошибку запиши в тетрадь ошибок с причиной: не знала, не заметила, вычислительная.","mock"));
+      "Проверь по критериям ФИПИ, посчитай первичные и тестовые баллы, внеси баллы во вкладку «Баллы». Каждую ошибку запиши во вкладке «Ошибки» с причиной.","mock"));
     ev.push(E("mrest","16:30","17:00","Отдых","","rest"));
   } else {
     var sh=(dw===6);
-    ev.push(E("rev","08:40","09:00","Повторение пройденного","Вспомни ключевые идеи темы без подсказок. Не вспомнила за минуту, отметь в тетради слабых тем и посмотри конспект.","rev",rv));
+    ev.push(E("rev","08:40","09:00","Повторение пройденного","Вспомни ключевые идеи темы без подсказок. Не вспомнила за минуту, добавь тему во вкладку «Ошибки» с причиной «Забыла формулу или правило» и посмотри конспект.","rev",rv));
     if(!sh){
       ev.push(E("mA","09:00","10:30","Математика: тема дня",ts("mathA")+HOW,"math"));
       ev.push(E("b1","10:30","10:45","Перерыв","Вода, окно, без телефона.","rest"));
@@ -349,7 +382,7 @@ function buildDay(d){
         var T=TEST[dw];
         ev.push(E("b3","15:30","15:45","Перерыв","","rest"));
         ev.push(E("test","15:45","16:30","Тест в приложении","Тест в приложении по теме дня: «"+tp[T[0]].t+"». Таймер 45 минут, без подсказок. Если в приложении тема шире, бери только нужный раздел.","test"));
-        ev.push(E("tfix","16:30","17:00","Разбор ошибок теста","Каждую ошибку в тетрадь ошибок. Одна строка: что перепутала и как правильно.","test"));
+        ev.push(E("tfix","16:30","17:00","Разбор ошибок теста","Каждую ошибку запиши во вкладке «Ошибки»: тема, причина, как правильно.","test"));
       }
     } else {
       var T6=TEST[6];
@@ -362,7 +395,7 @@ function buildDay(d){
       ev.push(E("lunch","12:45","13:45","Готовка и обед","30 минут на готовку, потом обед.","meal"));
       ev.push(E("home","13:45","14:15","Бытовые дела",ERR[dw],"home"));
       ev.push(E("test","14:15","15:00","Тест в приложении","Тест в приложении по теме дня: «"+tp[T6[0]].t+"». Таймер 45 минут, без подсказок.","test"));
-      ev.push(E("tfix","15:00","15:30","Разбор ошибок теста","Каждую ошибку в тетрадь ошибок.","test"));
+      ev.push(E("tfix","15:00","15:30","Разбор ошибок теста","Каждую ошибку запиши во вкладке «Ошибки».","test"));
       ev.push(E("free0","15:30","17:00","Свободное время","Учёба на сегодня закончена.","rest"));
     }
   }
@@ -372,7 +405,7 @@ function buildDay(d){
     E("clean","18:00","19:00","Уборка: не больше часа","Сегодня: "+CHORE[dw]+". Таймер на 60 минут, что не успела, переносится на другой день.","home"),
     E("cook","19:00","19:30","Готовка ужина","","meal"),
     E("dinner","19:30","20:15","Ужин","","meal"),
-    E("book","20:15","21:00","Чтение книги для сочинения","Читай 45 минут. После этого три строки в заметки: герой, эпизод или цитата, какая проблема поднята. Это будущие аргументы.","book")
+    E("book","20:15","21:00","Чтение книги для сочинения","Читай 45 минут. После этого добавь аргумент во вкладке «Книги»: проблема, герой, эпизод или цитата."+BK()+"","book")
   );
   if(ty==="essay") ev.push(E("echeck","21:00","21:30","Самопроверка сочинения","Пройди по критериям К1–К10, отметь, где потеряла баллы.","rus"));
   else if(ty==="mock") ev.push(E("free","21:00","21:30","Свободное время","","rest"));
@@ -395,7 +428,7 @@ function countDone(d){var evs=buildDay(d),n=0;evs.forEach(function(e){if(isDone(
 
 /* ---------- views ---------- */
 var CATN={math:"Математика",bio:"Биология",rus:"Русский",test:"Тест",book:"Книга",rev:"Повтор",mock:"Пробник",dog:"Собака",home:"Быт",meal:"Еда",rest:"Отдых",body:"Утро",sleep:"Сон"};
-var S={view:"day",date:startDate(),filter:"all"};
+var S={view:"day",date:startDate(),filter:"all",ef:{sub:"all",st:"open"}};
 var app=document.getElementById("app");
 var CHECK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>';
 var typeLabel={study:"Учебный день",mock:"Пробник",essay:"День сочинения",rest:"Выходной"};
@@ -423,7 +456,7 @@ function viewDay(){
   if(ty==="rest") h+='<div class="note rest"><b>Выходной.</b> Учёбы нет. Остаётся только книга, и читать её можно сколько хочется.</div>';
   var prevM = diffDays(MOCK0,d)>=0 && diffDays(MOCK0,d)%14===4;
   if(prevM) h+='<div class="note"><b>После пробников.</b> Добавь к разбору ошибок 20 минут: выбери 3 повторяющиеся причины потери баллов и составь по ним план на неделю.</div>';
-  h+='<div class="grid"><div class="tl" id="tl">';
+  h+='<div class="grid"><div class="col"><div class="tl" id="tl">';
   evs.forEach(function(e){
     var done=isDone(d,e.id), cls="row"+(done?" is-done":"")+(e.c==="mock"?" ev-mock":"");
     var now=isToday&&nowM>=toM(e.a)&&nowM<toM(e.b); if(now)cls+=" now";
@@ -436,7 +469,7 @@ function viewDay(){
       (e.d?'<p>'+e.d+'</p>':'')+x+'</div>'+
       '<button class="ck" tabindex="-1" aria-hidden="true">'+CHECK+'</button></div>';
   });
-  h+='</div><aside class="side">';
+  h+='</div><div class="panel"><h3>Заметки дня</h3><label class="f"><span class="small muted" style="font-weight:500">Что было сложно, что получилось, как самочувствие</span><textarea id="note" class="in" data-note="'+key(d)+'" rows="4">'+esc(DB.notes[key(d)]||"")+'</textarea></label></div></div><aside class="side">';
   h+='<div class="panel"><h3>Выполнено</h3><div class="big" id="pc">'+dn[0]+' из '+dn[1]+'</div><div class="bar"><i id="pb" style="width:'+pct+'%"></i></div><div class="small muted">Нажми на строку, чтобы отметить дело.</div></div>';
   var tcount=tails().length;
   if(tcount) h+='<div class="panel"><h3>Хвосты</h3><div class="big">'+tcount+'</div><div class="small muted">Непройденные темы прошлых дней.</div><button class="btn" style="margin-top:10px" data-view="tails">Открыть</button></div>';
@@ -455,7 +488,7 @@ function viewDay(){
 
 function viewWeek(){
   var d=S.date, mon=addDays(d,-((d.getDay()+6)%7)), h='<div class="daybar"><h2>Неделя: '+fmtS(mon)+' – '+fmtS(addDays(mon,6))+'</h2><div class="ctl">'+
-    '<button class="btn" data-act="wprev" aria-label="Предыдущая неделя">←</button><button class="btn" data-act="today">Сегодня</button><button class="btn" data-act="wnext" aria-label="Следующая неделя">→</button></div></div><div class="week">';
+    '<button class="btn" data-act="wprev" aria-label="Предыдущая неделя">←</button><button class="btn" data-act="today">Сегодня</button><button class="btn" data-act="wnext" aria-label="Следующая неделя">→</button></div></div>'+weekSummary(mon)+'<div class="week">';
   var tk=key(today());
   for(var i=0;i<7;i++){
     var x=addDays(mon,i);
@@ -500,20 +533,174 @@ function viewPlan(){
 function viewHelp(){return '<div class="help">'+
 '<h2>Как пользоваться</h2><ul><li>Основа подготовки: уроки на YouTube плюс приложение с учебниками по темам. Расписание подсказывает тему дня, а уроки и тесты ты берёшь в своих источниках.</li><li>Открывай вкладку «День» утром и вечером. Нажимай на строку, чтобы отметить дело. Отметки хранятся в этом браузере.</li><li>Вкладка «Неделя» показывает темы всей недели и процент выполнения по дням.</li><li>Вкладка «Темы» это весь список тем по датам до конца мая.</li></ul>'+
 '<h2>Как работают повторения</h2><p>Каждая тема возвращается в блок «Повторение» через 1, 3, 7, 14 и 30 дней после изучения. Страница считает это сама, ничего вручную планировать не нужно.</p><div class="tip">Правило проверки: закрой конспект, за минуту вспомни главное. Если не получилось, запиши тему в тетрадь слабых тем и перечитай.</div>'+
-'<h2>Тетрадь ошибок</h2><p>Одна общая тетрадь или файл. Каждая ошибка из ежедневного теста и пробника: задание, причина, правильное решение. Перед пробниками просматривай её вместо новых тем.</p>'+
+'<h2>Баллы, ошибки, книги, заметки</h2><ul><li><b>Баллы:</b> вноси результат каждого пробника и теста. Страница рисует график и показывает сумму трёх предметов до цели 240.</li><li><b>Ошибки:</b> записывай каждую ошибку с причиной. Страница считает, какие причины и темы повторяются чаще всего. Перед пробниками просматривай этот список вместо новых тем.</li><li><b>Книги:</b> обновляй страницу, до которой дочитала, и добавляй аргументы к проблемам. Следующая книга: «Мастер и Маргарита», в списке есть идеи для аргументов.</li><li><b>Заметки дня:</b> поле под расписанием дня.</li><li><b>Итоги недели:</b> панель вверху вкладки «Неделя».</li></ul><p>Эти данные хранятся только в браузере устройства. Если очистить данные Chrome, они пропадут.</p>'+
 '<h2>Пробники и сочинение</h2><ul><li>Пробник раз в две недели по вариантам с сайта ФИПИ и из твоих учебников: четверг математика, пятница русский, суббота биология. Первый 17–19 декабря. В понедельник после него разбор.</li><li>Сочинение раз в месяц, в первую среду. Оно заменяет тест в этот день.</li></ul>'+
 '<h2>Если день сорвался</h2><p>Блоки математики, биологии и русского, которые ты не отметила, сами попадают во вкладку «Хвосты». Пройдёшь тему позже, нажми «Готово». Не будешь делать, нажми «Не буду». Расписание не сдвигается, хвосты ждут отдельно.</p><p>Повторения строятся только по отмеченным темам. Пока тема в хвостах, она в повторение не попадает.</p><p>Сегодняшний день страница определяет по дате на устройстве.</p>'+
 '<h2>Книга «Почтальонша»</h2><p>Осталось около 185 страниц. При 45 минутах в день и 90 минутах в воскресенье это примерно к 9–10 декабря. После финала перечитай свои заметки по героям и проблемам и подбери следующую книгу для аргументов.</p><h2>Режим</h2><p>Подъём 6:30, отбой в 23:00. Пн–пт учёба около 6 часов чистого времени, суббота короче (до 15:30), уборка до часа, готовка обеда и ужина, две прогулки с собакой, воскресенье свободно от учёбы.</p></div>'}
 
+/* ---------- user data ---------- */
+var DB={scores:[],errors:[],books:[],notes:{},booksInit:0};
+function saveDB(){try{localStorage.setItem("ege27-data",JSON.stringify(DB))}catch(e){}}
+function loadDB(){
+  try{var r=localStorage.getItem("ege27-data");if(r){var o=JSON.parse(r)||{};for(var k in o)DB[k]=o[k]}}catch(e){}
+  DB.scores=DB.scores||[];DB.errors=DB.errors||[];DB.notes=DB.notes||{};DB.books=DB.books||[];
+  if(!DB.booksInit){DB.books=[{id:"b1",t:"Почтальонша",total:585,page:400,args:[]},{id:"b2",t:"Мастер и Маргарита",total:480,page:0,args:[]}];DB.booksInit=1;saveDB()}
+}
+var esc=function(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+var pd=function(s){var q=String(s).split("-");return mk(+q[0],+q[1],+q[2])};
+var uid=function(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+var SB={math:{n:"Математика",c:"math"},rus:{n:"Русский язык",c:"rus"},bio:{n:"Биология",c:"bio"}};
+var SBK=["math","rus","bio"];
+var WHY=["Не знала","Не заметила","Вычислительная","Не успела","Забыла формулу или правило","Другое"];
+var KINDS=["Пробник","Вариант ФИПИ","Тест по теме","Другое"];
+var PROBLEMS=["Память и забвение","Нравственный выбор","Совесть и ответственность","Трусость и мужество","Любовь и преданность","Добро и зло","Милосердие и сострадание","Предательство","Дружба и одиночество","Роль искусства и творчества","Власть и человек","Отношение к природе","Образование и самообразование","Влияние войны на человека","Отношения поколений","Выбор жизненного пути","Подвиг и самопожертвование"];
+var IDEAS={"мастер":["Понтий Пилат: трусость и совесть, ответственность за выбор.","Мастер: судьба творца, травля и давление, творчество и власть.","Маргарита: любовь, верность, готовность жертвовать ради любимого.","Воланд и его свита: справедливость, наказание порока, добро и зло.","Иван Бездомный: перерождение героя, поиск своего пути."]};
+var optHtml=function(arr,sel){return arr.map(function(v){return "<option"+(v===sel?" selected":"")+">"+esc(v)+"</option>"}).join("")};
+var subOpt=function(){return SBK.map(function(k){return '<option value="'+k+'">'+SB[k].n+'</option>'}).join("")};
+function curBook(){for(var i=0;i<DB.books.length;i++)if(DB.books[i].page<DB.books[i].total)return DB.books[i];return null}
+function BK(){var b=curBook();return b?" Сейчас: «"+esc(b.t)+"», стр. "+b.page+" из "+b.total+". Обновляй страницу во вкладке «Книги».":""}
+var byD=function(a,b){return a.d<b.d?-1:a.d>b.d?1:0};
+
+/* ---------- scores ---------- */
+function chartScores(){
+  var pts=DB.scores.slice().sort(byD);
+  if(!pts.length)return '<p class="small muted">Пока нет записей. Добавь первый результат ниже, и здесь появится график.</p>';
+  var W=620,H=240,pl=34,pr=14,pt=14,pb=28;
+  var t0=pd(pts[0].d).getTime(),t1=pd(pts[pts.length-1].d).getTime();
+  if(t1-t0<14*864e5)t1=t0+14*864e5;
+  var X=function(t){return pl+(t-t0)/(t1-t0)*(W-pl-pr)},Y=function(v){return pt+(1-v/100)*(H-pt-pb)};
+  var g="";
+  [0,20,40,60,80,100].forEach(function(v){g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" class="gl"/><text x="'+(pl-6)+'" y="'+(Y(v)+4)+'" text-anchor="end" class="tx">'+v+'</text>'});
+  g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(80)+'" y2="'+Y(80)+'" class="goal"/><text x="'+(W-pr)+'" y="'+(Y(80)-5)+'" text-anchor="end" class="gt">цель 80</text>';
+  SBK.forEach(function(k){
+    var a=pts.filter(function(q){return q.s===k});if(!a.length)return;
+    g+='<polyline points="'+a.map(function(q){return X(pd(q.d).getTime()).toFixed(1)+","+Y(q.v).toFixed(1)}).join(" ")+'" class="ln c-'+SB[k].c+'" fill="none"/>';
+    a.forEach(function(q){g+='<circle cx="'+X(pd(q.d).getTime()).toFixed(1)+'" cy="'+Y(q.v).toFixed(1)+'" r="4" class="pt c-'+SB[k].c+'"/>'});
+  });
+  g+='<text x="'+pl+'" y="'+(H-8)+'" class="tx">'+fmtS(new Date(t0))+'</text><text x="'+(W-pr)+'" y="'+(H-8)+'" text-anchor="end" class="tx">'+fmtS(new Date(t1))+'</text>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="chart" role="img" aria-label="График баллов по датам">'+g+'</svg>';
+}
+function viewScores(){
+  var sorted=DB.scores.slice().sort(byD),last={};
+  sorted.forEach(function(x){last[x.s]=x});
+  var sum=0,all=true;
+  var h='<div class="daybar"><h2>Журнал баллов</h2></div><div class="tiles">';
+  SBK.forEach(function(k){var l=last[k];if(l)sum+=l.v;else all=false;
+    h+='<div class="panel tile"><h3>'+SB[k].n+'</h3><div class="big">'+(l?l.v:"–")+'</div><div class="small muted">'+(l?(l.v>=80?"цель достигнута":"до цели 80: "+(80-l.v)):"цель 80")+'</div></div>'});
+  h+='<div class="panel tile"><h3>Сумма трёх</h3><div class="big">'+(Object.keys(last).length?sum:"–")+'</div><div class="small muted">цель 240'+(all?"":", не все предметы")+'</div></div></div>';
+  h+='<div class="panel" style="margin-bottom:14px"><h3>Динамика</h3>'+chartScores()+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">'+SBK.map(function(k){return '<span class="pill c-'+SB[k].c+'">'+SB[k].n+'</span>'}).join("")+'</div></div>';
+  h+='<form class="panel" data-form="score" style="margin-bottom:14px"><h3>Новый результат</h3><div class="form">'+
+    '<label class="f">Дата<input id="sc-date" class="in" type="date" value="'+key(today())+'" required></label>'+
+    '<label class="f">Предмет<select id="sc-sub" class="in">'+subOpt()+'</select></label>'+
+    '<label class="f">Тип<select id="sc-kind" class="in">'+optHtml(KINDS,"Пробник")+'</select></label>'+
+    '<label class="f">Тестовый балл (0–100)<input id="sc-val" class="in" type="number" min="0" max="100" inputmode="numeric" required></label>'+
+    '<label class="f wide">Комментарий<input id="sc-note" class="in" type="text" placeholder="Источник варианта, что подвело"></label></div>'+
+    '<button class="btn primary" type="submit">Добавить</button></form>';
+  if(sorted.length){
+    h+='<div class="tl">';
+    sorted.slice().reverse().forEach(function(x){
+      h+='<div class="item"><div class="b"><h4><span>'+fmtS(pd(x.d))+'</span><span class="pill c-'+SB[x.s].c+'">'+SB[x.s].n+'</span><span class="muted small">'+esc(x.k)+'</span></h4>'+(x.n?'<p>'+esc(x.n)+'</p>':'')+'</div>'+
+        '<div class="acts"><b style="font-size:20px;font-variant-numeric:tabular-nums">'+x.v+'</b><button class="btn danger" data-del="scores|'+x.id+'">Удалить</button></div></div>'});
+    h+='</div>';
+  }
+  return h;
+}
+
+/* ---------- errors ---------- */
+function viewErrors(){
+  var f=S.ef,open=DB.errors.filter(function(e){return !e.done});
+  var by={};open.forEach(function(e){by[e.w]=(by[e.w]||0)+1});
+  var mx=1;Object.keys(by).forEach(function(k){if(by[k]>mx)mx=by[k]});
+  var tp={};open.forEach(function(e){var k=e.t.trim().toLowerCase();tp[k]=tp[k]||{t:e.t,n:0};tp[k].n++});
+  var top=Object.keys(tp).map(function(k){return tp[k]}).sort(function(a,b){return b.n-a.n}).slice(0,5);
+  var h='<div class="daybar"><h2>Тетрадь ошибок</h2></div><div class="two">';
+  h+='<div class="panel"><h3>Причины невыученных ошибок</h3>'+(Object.keys(by).length?WHY.filter(function(w){return by[w]}).map(function(w){return '<div class="sr"><span>'+esc(w)+'</span><div class="bar"><i style="width:'+Math.round(by[w]/mx*100)+'%;background:var(--rus)"></i></div><span>'+by[w]+'</span></div>'}).join(""):'<div class="small muted">Пока пусто. Записывай ошибки из тестов и пробников.</div>')+'</div>';
+  h+='<div class="panel"><h3>Что повторяется чаще всего</h3>'+(top.length?top.map(function(x){return '<div class="sr" style="grid-template-columns:minmax(0,1fr) 40px"><span style="color:var(--ink);text-align:left;font-size:14px;overflow-wrap:anywhere">'+esc(x.t)+'</span><span>'+x.n+'</span></div>'}).join(""):'<div class="small muted">Здесь появятся темы, в которых ошибок больше всего.</div>')+'</div></div>';
+  h+='<form class="panel" data-form="error" style="margin-bottom:14px"><h3>Новая ошибка</h3><div class="form">'+
+    '<label class="f">Предмет<select id="er-sub" class="in">'+subOpt()+'</select></label>'+
+    '<label class="f">Тема или номер задания<input id="er-topic" class="in" type="text" placeholder="Например, №13, отбор корней" required></label>'+
+    '<label class="f">Причина<select id="er-why" class="in">'+optHtml(WHY,"Не знала")+'</select></label>'+
+    '<label class="f wide">Как правильно<textarea id="er-fix" class="in" placeholder="Коротко: правило, формула или шаг решения"></textarea></label></div>'+
+    '<button class="btn primary" type="submit">Записать</button></form>';
+  var chips=function(k2,opts){return opts.map(function(o){return '<button data-ef="'+k2+':'+o[0]+'" aria-pressed="'+(f[k2]===o[0])+'">'+o[1]+'</button>'}).join("")};
+  h+='<div class="sub">'+chips("sub",[["all","Все предметы"],["math","Математика"],["rus","Русский"],["bio","Биология"]])+'</div><div class="sub">'+chips("st",[["open","Не выучены"],["done","Выучены"],["all","Все"]])+'</div>';
+  var list=DB.errors.filter(function(e){return (f.sub==="all"||e.s===f.sub)&&(f.st==="all"||(f.st==="done")===!!e.done)}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+  if(!list.length)return h+'<div class="panel small muted">В этом списке пока нет записей.</div>';
+  h+='<div class="tl">';
+  list.forEach(function(e){
+    h+='<div class="item'+(e.done?" dn":"")+'"><div class="b"><h4><span>'+esc(e.t)+'</span><span class="pill c-'+SB[e.s].c+'">'+SB[e.s].n+'</span><span class="muted small">'+esc(e.w)+' · '+fmtS(pd(e.d))+'</span></h4>'+(e.f?'<p>'+esc(e.f)+'</p>':'')+'</div>'+
+      '<div class="acts"><button class="btn" data-edone="'+e.id+'">'+(e.done?"Вернуть":"Выучила")+'</button><button class="btn danger" data-del="errors|'+e.id+'">Удалить</button></div></div>'});
+  return h+'</div>';
+}
+
+/* ---------- books ---------- */
+function viewBooks(){
+  var cb=curBook(),h='<div class="daybar"><h2>Книги для сочинения</h2></div>';
+  h+='<datalist id="problems">'+PROBLEMS.map(function(x){return '<option value="'+esc(x)+'">'}).join("")+'</datalist>';
+  DB.books.forEach(function(b){
+    var pc=Math.min(100,Math.round(b.page/b.total*100)),st=b.page>=b.total?"Прочитано":(cb&&cb.id===b.id?"Читаю сейчас":"В очереди");
+    var ideas="";Object.keys(IDEAS).forEach(function(k){if(b.t.toLowerCase().indexOf(k)>-1)ideas='<div class="small muted" style="margin-top:10px">Идеи для аргументов. Проверь по тексту и пиши своими словами.</div><ul class="ideas">'+IDEAS[k].map(function(x){return '<li>'+x+'</li>'}).join("")+'</ul>'});
+    h+='<div class="panel mt"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b style="font-size:16px">«'+esc(b.t)+'»</b><span class="chip'+(st==="Читаю сейчас"?" ph":"")+'">'+st+'</span></div>'+
+      '<div class="bar"><i style="width:'+pc+'%;background:var(--book)"></i></div><div class="small muted">'+b.page+' из '+b.total+' стр. · '+pc+'%'+(b.page<b.total?' · осталось '+(b.total-b.page):'')+'</div>'+
+      '<div class="pg"><label class="f">Дочитала до стр.<input class="in" type="number" min="0" inputmode="numeric" value="'+b.page+'" data-bk="'+b.id+'|page" id="pg-'+b.id+'"></label><label class="f">Всего страниц<input class="in" type="number" min="1" inputmode="numeric" value="'+b.total+'" data-bk="'+b.id+'|total" id="tt-'+b.id+'"></label>'+
+      '<button class="btn danger" data-del="book|'+b.id+'">Удалить книгу</button></div>'+ideas;
+    var ar=b.args||[];
+    if(ar.length)h+='<div class="small muted" style="margin-top:12px;font-weight:700">Аргументы</div><div class="tl" style="margin-top:6px">'+ar.map(function(a){return '<div class="item"><div class="b"><h4>'+(a.p?esc(a.p):"Без проблемы")+'</h4><p>'+esc(a.t)+'</p></div><div class="acts"><button class="btn danger" data-del="arg|'+b.id+'|'+a.id+'">Удалить</button></div></div>'}).join("")+'</div>';
+    h+='</div>';
+  });
+  if(DB.books.length)h+='<form class="panel mt" data-form="arg"><h3>Новый аргумент</h3><div class="form"><label class="f">Книга<select id="ar-book" class="in">'+DB.books.map(function(b){return '<option value="'+b.id+'">'+esc(b.t)+'</option>'}).join("")+'</select></label>'+
+    '<label class="f">Проблема<input id="ar-prob" class="in" type="text" list="problems" placeholder="Выбери или напиши свою"></label>'+
+    '<label class="f wide">Аргумент<textarea id="ar-text" class="in" placeholder="Герой, эпизод или цитата, как это раскрывает проблему" required></textarea></label></div><button class="btn primary" type="submit">Добавить</button></form>';
+  h+='<form class="panel mt" data-form="book"><h3>Добавить книгу</h3><div class="form"><label class="f">Название<input id="bk-title" class="in" type="text" required></label><label class="f">Страниц<input id="bk-total" class="in" type="number" min="1" inputmode="numeric" placeholder="300"></label></div><button class="btn primary" type="submit">Добавить</button></form>';
+  return h;
+}
+
+/* ---------- week summary ---------- */
+function weekSummary(mon){
+  var G=[["Учёба",["mA","mB","bio","rus","essay","mock","mreview"]],["Тесты и разбор",["test","tfix"]],["Повторение",["rev","recall"]],["Книга",["book"]],["Режим и быт",["warm","dog1","dog2","clean","home","sleep"]]];
+  var tot=G.map(function(){return [0,0]}),t0=today(),days=0,i;
+  for(i=0;i<7;i++){
+    var x=addDays(mon,i);if(x<START||x>=t0)continue;days++;
+    buildDay(x).forEach(function(e){G.forEach(function(g,gi){if(g[1].indexOf(e.id)>-1){tot[gi][1]++;if(isDone(x,e.id))tot[gi][0]++}})});
+  }
+  var h='<div class="panel" style="margin-bottom:14px"><h3>Итоги недели</h3>';
+  if(!days)return h+'<div class="small muted">Итоги появятся, когда пройдёт первый день недели.</div></div>';
+  G.forEach(function(g,gi){var a=tot[gi];if(!a[1])return;var pc=Math.round(a[0]/a[1]*100);
+    h+='<div class="sr"><span>'+g[0]+'</span><div class="bar"><i style="width:'+pc+'%"></i></div><span>'+a[0]+' из '+a[1]+'</span></div>'});
+  var k0=key(mon),k1=key(addDays(mon,6));
+  var we=DB.errors.filter(function(e){return e.d>=k0&&e.d<=k1}),ws=DB.scores.filter(function(e){return e.d>=k0&&e.d<=k1});
+  var tl=tails().filter(function(o){var k=key(o.d);return k>=k0&&k<=k1}).length;
+  var why={},tp={};we.forEach(function(e){why[e.w]=(why[e.w]||0)+1;var k=e.t.trim().toLowerCase();tp[k]=tp[k]||{t:e.t,n:0};tp[k].n++});
+  var tw=Object.keys(why).sort(function(a,b){return why[b]-why[a]})[0];
+  var tt=Object.keys(tp).map(function(k){return tp[k]}).sort(function(a,b){return b.n-a.n}).slice(0,3);
+  h+='<ul style="margin:12px 0 0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:4px">'+
+    '<li>Невыполненных блоков с этой недели: <b>'+tl+'</b>'+(tl?' (вкладка «Хвосты»)':'')+'</li>'+
+    '<li>Ошибок записано: <b>'+we.length+'</b>'+(tw?'. Чаще всего причина «'+esc(tw)+'»':'')+'</li>'+
+    '<li>Результатов в журнале: <b>'+ws.length+'</b>'+(ws.length?': '+ws.map(function(q){return SB[q.s].n+' '+q.v}).join(", "):'')+'</li>'+
+    (tt.length?'<li>Темы для повторения на следующей неделе: <b>'+tt.map(function(x){return esc(x.t)}).join("; ")+'</b></li>':'')+'</ul></div>';
+  return h;
+}
+
 function render(){
   document.querySelectorAll("#tabs button").forEach(function(b){if(b.dataset.view===S.view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
-  app.innerHTML = S.view==="day"?viewDay():S.view==="week"?viewWeek():S.view==="tails"?viewTails():S.view==="plan"?viewPlan():viewHelp();
+  app.innerHTML = S.view==="day"?viewDay():S.view==="week"?viewWeek():S.view==="tails"?viewTails():S.view==="scores"?viewScores():S.view==="errors"?viewErrors():S.view==="books"?viewBooks():S.view==="plan"?viewPlan():viewHelp();
   var n=tails().length, b=document.getElementById("tb"); if(b){b.hidden=!n;b.textContent=n}
 }
 function setView(v,keepScroll){S.view=v;try{if(location.hash!=="#"+v)history.replaceState(null,"","#"+v)}catch(e){}render();if(!keepScroll)window.scrollTo(0,0)}
 
 document.addEventListener("click",function(ev){
-  var t=ev.target.closest("[data-view],[data-act],[data-id],[data-date],[data-filter],[data-tdone],[data-tskip]"); if(!t) return;
+  var t=ev.target.closest("[data-view],[data-act],[data-id],[data-date],[data-filter],[data-tdone],[data-tskip],[data-del],[data-edone],[data-ef]"); if(!t) return;
+  if(t.dataset.del){
+    if(t.dataset.arm!=="1"){var old=t.textContent;t.dataset.arm="1";t.textContent="Точно?";setTimeout(function(){t.dataset.arm="";t.textContent=old},3000);return}
+    var q2=t.dataset.del.split("|");
+    if(q2[0]==="scores")DB.scores=DB.scores.filter(function(x){return x.id!==q2[1]});
+    else if(q2[0]==="errors")DB.errors=DB.errors.filter(function(x){return x.id!==q2[1]});
+    else if(q2[0]==="book")DB.books=DB.books.filter(function(x){return x.id!==q2[1]});
+    else if(q2[0]==="arg")DB.books.forEach(function(b){if(b.id===q2[1])b.args=(b.args||[]).filter(function(x){return x.id!==q2[2]})});
+    saveDB();render();return}
+  if(t.dataset.edone){DB.errors.forEach(function(e){if(e.id===t.dataset.edone)e.done=!e.done});saveDB();render();return}
+  if(t.dataset.ef){var ff=t.dataset.ef.split(":");S.ef[ff[0]]=ff[1];render();return}
   if(t.dataset.tdone||t.dataset.tskip){var q=(t.dataset.tdone||t.dataset.tskip).split("|");mem[q[0]]=mem[q[0]]||{};mem[q[0]][(t.dataset.tskip?"x_":"")+q[1]]=1;save();render();return}
   if(t.dataset.view){setView(t.dataset.view);return}
   if(t.dataset.act){var a=t.dataset.act;
@@ -526,21 +713,40 @@ document.addEventListener("click",function(ev){
     t.classList.toggle("is-done");t.setAttribute("aria-pressed",t.classList.contains("is-done"));
     var dn=countDone(S.date);document.getElementById("pc").textContent=dn[0]+" из "+dn[1];document.getElementById("pb").style.width=Math.round(dn[0]/dn[1]*100)+"%"}
 });
+document.addEventListener("submit",function(ev){
+  ev.preventDefault();var f=ev.target.dataset.form,g=function(i){return document.getElementById(i).value};
+  if(f==="score"){var v=parseInt(g("sc-val"),10);if(isNaN(v)||v<0||v>100)return;DB.scores.push({id:uid(),d:g("sc-date")||key(today()),s:g("sc-sub"),k:g("sc-kind"),v:v,n:g("sc-note").trim()})}
+  else if(f==="error"){var tp=g("er-topic").trim();if(!tp)return;DB.errors.push({id:uid(),d:key(today()),s:g("er-sub"),t:tp,w:g("er-why"),f:g("er-fix").trim(),done:false})}
+  else if(f==="book"){var tt=g("bk-title").trim(),tl=parseInt(g("bk-total"),10);if(!tt)return;DB.books.push({id:uid(),t:tt,total:isNaN(tl)||tl<1?300:tl,page:0,args:[]})}
+  else if(f==="arg"){var tx=g("ar-text").trim();if(!tx)return;var bid=g("ar-book");DB.books.forEach(function(b){if(b.id===bid){b.args=b.args||[];b.args.push({id:uid(),p:g("ar-prob").trim(),t:tx})}})}
+  else return;
+  saveDB();render();
+});
+document.addEventListener("change",function(ev){
+  var t=ev.target;if(!t.dataset||!t.dataset.bk)return;
+  var q=t.dataset.bk.split("|"),n=parseInt(t.value,10);if(isNaN(n)||n<0)n=0;
+  DB.books.forEach(function(b){if(b.id===q[0]){b[q[1]]=n;if(b.total<1)b.total=1;if(b.page>b.total)b.page=b.total}});
+  saveDB();render();
+});
+document.addEventListener("input",function(ev){
+  var t=ev.target;if(t.id!=="note")return;
+  var k=t.dataset.note;if(t.value.trim())DB.notes[k]=t.value;else delete DB.notes[k];saveDB();
+});
 document.addEventListener("keydown",function(ev){
   if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("row")){ev.preventDefault();ev.target.click()}
 });
 var TD=key(today());
-function sync(){var k=key(today()),y=window.scrollY;if(k!==TD){if(key(S.date)===TD)S.date=startDate();TD=k;render();window.scrollTo(0,y);return}
+function sync(){var ae=document.activeElement;if(ae&&/^(TEXTAREA|INPUT|SELECT)$/.test(ae.tagName))return;var k=key(today()),y=window.scrollY;if(k!==TD){if(key(S.date)===TD)S.date=startDate();TD=k;render();window.scrollTo(0,y);return}
   if(S.view==="day"&&key(S.date)===k){render();window.scrollTo(0,y)}}
 setInterval(sync,30000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden)sync()});
 window.addEventListener("focus",sync);
 
-load();
+load();loadDB();
 var h0=(location.hash||"").replace("#","");
-S.view=["day","week","tails","plan","help"].indexOf(h0)>-1?h0:"day";
+S.view=["day","week","tails","scores","errors","books","plan","help"].indexOf(h0)>-1?h0:"day";
 render();
-window.addEventListener("hashchange",function(){var v=(location.hash||"").replace("#","");if(["day","week","tails","plan","help"].indexOf(v)>-1&&v!==S.view){S.view=v;render()}});
+window.addEventListener("hashchange",function(){var v=(location.hash||"").replace("#","");if(["day","week","tails","scores","errors","books","plan","help"].indexOf(v)>-1&&v!==S.view){S.view=v;render()}});
 })();
 </script>
 
