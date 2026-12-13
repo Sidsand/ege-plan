@@ -180,7 +180,7 @@ var key=function(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.get
 var mk=function(y,m,d){return new Date(y,m-1,d)};
 var addDays=function(d,n){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
 var diffDays=function(a,b){return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())-Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/864e5)};
-var START=mk(2026,12,4), P2=mk(2027,3,1), P3=mk(2027,5,1), EXAM=mk(2027,5,25), MOCK0=mk(2026,12,17);
+var START=mk(2026,12,4), P2=mk(2027,3,1), P3=mk(2027,5,1), EXAM=mk(2027,5,25), MOCK0=mk(2026,12,17), NEW=mk(2026,12,13);
 var WD=["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
 var WDS=["Вс","Пн","Вт","Ср","Чт","Пт","Сб"];
 var MON=["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
@@ -267,22 +267,22 @@ mathA:["Вариант: часть 1 на время, разбор","Вариа�
 mathB:["Вариант: часть 2, два номера на время","Вариант: часть 2, слабый номер"],
 bio:["Вариант: часть 1, разбор","Вариант: часть 2, разбор"],
 rus:["Вариант: задания 1–26, разбор","Сочинение по критериям, один абзац"]}};
-var SUBS={mathA:{n:"Математика",c:"math"},mathB:{n:"Математика, часть 2",c:"math"},bio:{n:"Биология",c:"bio"},rus:{n:"Русский язык",c:"rus"}};
+var SUBS={mathA:{n:"Математика, часть 1",c:"math"},mathB:{n:"Математика, часть 2",c:"math"},bio:{n:"Биология",c:"bio"},rus:{n:"Русский язык",c:"rus"}};
 var SKEYS=["mathA","mathB","bio","rus"];
 
-function topic(sub,d){
+function topicOld(sub,d){
   var ph=phaseOf(d), i=Math.max(0,regIndex(d,phaseStart(ph))), acc=0, list=L[ph][sub];
   for(var k=0;k<list.length;k++){ if(i<acc+list[k].d) return {t:list[k].t,n:i-acc+1,of:list[k].d,rev:true}; acc+=list[k].d }
   var f=F[ph][sub]; return {t:f[(i-acc)%f.length],n:1,of:1,rev:false};
 }
 var IDMAP={mathA:"mA",mathB:"mB",bio:"bio",rus:"rus"};
 function gone(d,id){var m=mem[key(d)];return !!(m&&(m[id]||m["x_"+id]))}
-function tails(){
+function tailsOld(){
   var out=[],t0=today(),x=START;
-  while(x<t0){
+  while(x<t0&&x<NEW){
     var ty=dayType(x);
     if(ty==="study"||ty==="essay"){
-      SKEYS.forEach(function(sk){if(!gone(x,IDMAP[sk]))out.push({d:x,id:IDMAP[sk],s:sk,t:topic(sk,x).t,tag:SUBS[sk].n})});
+      SKEYS.forEach(function(sk){if(!gone(x,IDMAP[sk]))out.push({d:x,id:IDMAP[sk],s:sk,t:topicOld(sk,x).t,tag:SUBS[sk].n})});
       if(ty==="essay"&&!gone(x,"essay"))out.push({d:x,id:"essay",s:"rus",t:"Сочинение (ежемесячное)",tag:"Русский язык"});
     } else if(ty==="mock"&&!gone(x,"mock")){
       out.push({d:x,id:"mock",s:"rus",t:"Пробник: "+MOCKS[diffDays(MOCK0,x)%14][0],tag:"Пробник"});
@@ -293,15 +293,15 @@ function tails(){
 }
 function prevStudy(d){ var x=addDays(d,-1), g=0; while(g<4){var t=dayType(x); if(t==="study"||t==="essay") return x; x=addDays(x,-1); g++} return null }
 var REV=[[1,"1 д"],[3,"3 д"],[7,"7 д"],[14,"14 д"],[30,"30 д"]];
-function reviews(d){
+function reviewsOld(d){
   var map={}, order=[], now={};
-  SKEYS.forEach(function(s){now[topic(s,d).t]=1});
+  SKEYS.forEach(function(s){now[topicOld(s,d).t]=1});
   REV.forEach(function(r){
     var dd = r[0]===1 ? prevStudy(d) : addDays(d,-r[0]);
     if(!dd || dd<START) return;
     var t=dayType(dd); if(t==="rest"||t==="mock") return;
     SKEYS.forEach(function(s){
-      var tp=topic(s,dd); if(!tp.rev||now[tp.t]) return;
+      var tp=topicOld(s,dd); if(!tp.rev||now[tp.t]) return;
       if(dd<today()&&!gone(dd,IDMAP[s])) return;
       var k=s+tp.t;
       if(!map[k]){map[k]={t:tp.t,s:s,l:[]};order.push(k)}
@@ -319,7 +319,7 @@ var HOW=" Сначала урок на YouTube с конспектом, пото
 var MOCKS=[["Математика","09:00","12:55","3 ч 55 мин"],["Русский язык","09:00","12:30","3 ч 30 мин"],["Биология","09:00","12:30","3 ч 30 мин"]];
 var E=function(id,a,b,t,d,c,x){return {id:id,a:a,b:b,t:t,d:d||"",c:c||"",x:x||null}};
 
-function buildDay(d){
+function buildDayOld(d){
   var ty=dayType(d), dw=d.getDay(), ev=[];
   if(ty==="rest"){
     return [
@@ -342,7 +342,7 @@ function buildDay(d){
       E("sleep","22:30","23:00","Отбой","Телефон на зарядку, свет приглушить, сон в 23:00.","sleep")
     ];
   }
-  var tp={}; SKEYS.forEach(function(s){tp[s]=topic(s,d)});
+  var tp={}; SKEYS.forEach(function(s){tp[s]=topicOld(s,d)});
   var ts=function(s){var o=tp[s]; return o.t+(o.of>1?" (день "+o.n+" из "+o.of+")":"")};
   ev.push(
     E("wake","06:30","06:40","Подъём","Стакан воды, проветрить комнату, свет на полную.","body"),
@@ -352,7 +352,7 @@ function buildDay(d){
     E("dog1","07:35","08:10","Утренний выгул","Выгул и прогулка. Телефон в кармане, без учёбы.","dog"),
     E("break","08:10","08:40","Завтрак","","meal")
   );
-  var rv=reviews(d);
+  var rv=reviewsOld(d);
   if(ty==="mock"){
     var mi=diffDays(MOCK0,d)%14, M=MOCKS[mi];
     ev.push(E("rev","08:40","09:00","Лёгкая разминка перед пробником","Просмотри вкладку «Ошибки» по этому предмету. Новых тем сегодня нет.","rev"));
@@ -418,13 +418,207 @@ function buildDay(d){
   return ev;
 }
 
+/* ---------- new regime (from 13 Dec): one subject per day ---------- */
+var MAINS={1:"math",2:"bio",3:"rus",4:"math",5:"rus",6:"bio"};
+var SUBJ_OF={mathA:"math",mathB:"math",bio:"bio",rus:"rus"};
+var SUBJ_STREAMS={math:["mathA","mathB"],bio:["bio"],rus:["rus"]};
+var SUBJ_NAME={math:"Математика",bio:"Биология",rus:"Русский язык"};
+var STREAM_BLOCK={mathA:"s1",mathB:"s2",bio:"s1",rus:"s1"};
+var mainSub=function(d){return MAINS[d.getDay()]||null};
+var isReg=function(d){var t=dayType(d);return t==="study"||t==="essay"};
+var PEND=mk(2027,7,1);
+var LN={1:{
+mathA:[{t:"Планиметрия: треугольники, окружности, четырёхугольники (№1)",d:4},{t:"Векторы (№2)",d:2},{t:"Стереометрия: призмы, пирамиды, объёмы (№3)",d:3},{t:"Тела вращения: цилиндр, конус, шар (№3)",d:2},{t:"Вероятность: классическая и сложные события (№4–5)",d:5},{t:"Уравнения: линейные, квадратные, рациональные, иррациональные (№6)",d:3},{t:"Показательные и логарифмические уравнения (№6)",d:2},{t:"Тригонометрия: формулы и вычисления (№7)",d:3},{t:"Степени, корни, логарифмы: преобразования (№7)",d:3},{t:"Производная: геометрический смысл, график (№8)",d:2},{t:"Прикладные задачи с формулами (№9)",d:2},{t:"Текстовые задачи: движение и работа (№10)",d:3},{t:"Текстовые задачи: проценты, смеси, сплавы (№10)",d:2},{t:"Графики функций: линейная, квадратичная, гипербола, логарифм (№11)",d:3},{t:"Наибольшее и наименьшее значение функции (№12)",d:3}],
+mathB:L[1].mathB,
+bio:[{t:"Клетка: химический состав и органоиды",d:3},{t:"Клеточный цикл: митоз и мейоз",d:3},{t:"Обмен веществ: фотосинтез, гликолиз, биосинтез белка",d:4},{t:"Генетика: моно- и дигибридное скрещивание",d:3},{t:"Генетика: сцепленное наследование, кроссинговер, группы крови, родословные",d:7},{t:"Селекция и биотехнология",d:2},{t:"Вирусы, бактерии, грибы, лишайники",d:3},{t:"Растения: ткани, органы, размножение",d:4},{t:"Растения: систематика и жизненные циклы",d:4},{t:"Животные: беспозвоночные и хордовые",d:7},{t:"Человек: опора, движение, кровь, кровообращение",d:4},{t:"Человек: дыхание, пищеварение, выделение",d:4},{t:"Человек: нервная система, анализаторы, гормоны, иммунитет",d:5},{t:"Эволюция и антропогенез",d:6},{t:"Экология: экосистемы, цепи питания, биосфера",d:4}],
+rus:[{t:"Орфоэпия, паронимы и лексические нормы",d:4},{t:"Морфологические нормы",d:3},{t:"Синтаксические нормы: ошибки в предложениях",d:4},{t:"Правописание корней",d:3},{t:"Правописание приставок",d:3},{t:"Правописание суффиксов, окончаний глаголов и причастий",d:6},{t:"НЕ, НИ, Н и НН",d:6},{t:"Слитное, дефисное и раздельное написание",d:3},{t:"Пунктуация: простое предложение, однородные члены",d:4},{t:"Обособленные члены предложения",d:4},{t:"Вводные слова и обращения",d:3},{t:"Сложносочинённые и сложноподчинённые предложения",d:4},{t:"Бессоюзные и сложные предложения с разными видами связи",d:3},{t:"Анализ текста: средства связи, значения слов, тропы",d:6},{t:"Сочинение: структура, проблема, комментарий, позиция автора",d:4}]
+},2:L[2],3:L[3]};
+var _ses={};
+function sessions(ph,s){
+  var k=ph+s;if(_ses[k])return _ses[k];
+  var a=phaseStart(ph);if(a<NEW)a=NEW;
+  var b=ph===1?addDays(P2,-1):ph===2?addDays(P3,-1):PEND,out=[],x=a;
+  while(x<=b){if(isReg(x)&&mainSub(x)===s)out.push(key(x));x=addDays(x,1)}
+  return _ses[k]=out;
+}
+var _al={};
+function allocs(ph,sk){
+  var k=ph+sk;if(_al[k])return _al[k];
+  var list=LN[ph][sk],N=sessions(ph,SUBJ_OF[sk]).length,W=0,i;
+  list.forEach(function(it){W+=it.d});
+  var dd=list.map(function(it){return Math.max(1,Math.floor(it.d/W*N))});
+  var tot=dd.reduce(function(a,b){return a+b},0);
+  var fr=function(ix){var v=list[ix].d/W*N;return v-Math.floor(v)};
+  var order=list.map(function(it,ix){return ix}).sort(function(a,b){return fr(b)-fr(a)});
+  i=0;while(tot<N&&list.length){dd[order[i%order.length]]++;tot++;i++}
+  while(tot>N){var m=0;dd.forEach(function(v,ix){if(v>dd[m])m=ix});if(dd[m]<=1)break;dd[m]--;tot--}
+  return _al[k]=dd;
+}
+var _tc={};
+function topicN(sk,d){
+  var kk=sk+key(d);if(_tc[kk])return _tc[kk];
+  var ph=phaseOf(d),ses=sessions(ph,SUBJ_OF[sk]),dk=key(d),i=0;
+  while(i<ses.length&&ses[i]<dk)i++;
+  var list=LN[ph][sk],dd=allocs(ph,sk),acc=0,res=null;
+  for(var k=0;k<list.length;k++){if(i<acc+dd[k]){res={t:list[k].t,n:i-acc+1,of:dd[k],rev:true};break}acc+=dd[k]}
+  if(!res){var f=F[ph][sk];res={t:f[(i-acc)%f.length],n:1,of:1,rev:false}}
+  return _tc[kk]=res;
+}
+function topicAny(sk,d){return d<NEW?topicOld(sk,d):topicN(sk,d)}
+function elig(x,s){var st=x<NEW?NEW:x;for(var i=0;i<14;i++){var y=addDays(st,i);if(isReg(y)&&mainSub(y)!==s)return y}return null}
+function reviewsN(d){
+  var out={},order=[],ms=mainSub(d);
+  if(!isReg(d))return [];
+  for(var back=1;back<=45;back++){
+    var D=addDays(d,-back);if(D<START||!isReg(D))continue;
+    var legacy=D<NEW,sd=legacy?null:mainSub(D);
+    SKEYS.forEach(function(sk){
+      var s=SUBJ_OF[sk];
+      if(!legacy&&s!==sd)return;
+      if(s===ms)return;
+      var tp=legacy?topicOld(sk,D):topicN(sk,D);if(!tp.rev)return;
+      var bid=legacy?IDMAP[sk]:STREAM_BLOCK[sk];
+      if(D<today()&&!gone(D,bid))return;
+      REV.forEach(function(r){
+        var due=addDays(D,r[0]);if(due>d)return;
+        var e=elig(due,s);if(!e||key(e)!==key(d))return;
+        var kk=sk+tp.t;if(!out[kk]){out[kk]={t:tp.t,s:sk,l:[]};order.push(kk)}
+        if(out[kk].l.indexOf(r[1])<0)out[kk].l.push(r[1]);
+      });
+    });
+  }
+  return order.map(function(k){return out[k]});
+}
+var MOCKSN=[["Математика","09:45","13:40","3 ч 55 мин"],["Русский язык","09:45","13:15","3 ч 30 мин"],["Биология","09:45","13:15","3 ч 30 мин"]];
+function buildDayN(d,opts){
+  var ty=dayType(d),dw=d.getDay(),ev=[];
+  if(ty==="rest"){
+    return [
+      E("wake","07:30","08:00","Подъём","Можно поспать до 8:00. Стакан воды, открыть окно.","body"),
+      E("warm","08:00","08:15","Лёгкая растяжка","Без нагрузки, просто размяться.","body"),
+      E("shower","08:15","08:40","Душ и сборы","","body"),
+      E("dogpack1","08:40","08:50","Собрать собаку","Шлейка, пакеты, вода.","dog"),
+      E("dog1","08:50","09:50","Утренний выгул, 1 час","Выгул и долгая прогулка.","dog"),
+      E("cookb","09:50","10:20","Готовка завтрака","","meal"),
+      E("break","10:20","11:00","Завтрак","Без спешки.","meal"),
+      E("book","11:00","12:30","Чтение книги","Единственное, что остаётся из подготовки. 90 минут для удовольствия."+BK(),"book"),
+      E("free1","12:30","13:30","Свободное время","Хобби, прогулка, друзья, что хочется.","rest"),
+      E("cookl","13:30","14:00","Готовка обеда","","meal"),
+      E("lunch","14:00","14:45","Обед","","meal"),
+      E("free2","14:45","17:00","Отдых и время с парнем","Никакой учёбы и никаких тестов.","rest"),
+      E("dogpack2","17:00","17:10","Собрать собаку","","dog"),
+      E("dog2","17:10","18:10","Вечерний выгул, 1 час","","dog"),
+      E("clean","18:10","18:40","Лёгкая уборка: до 30 минут",CHORE[0],"home"),
+      E("cookd","18:40","19:10","Готовка ужина","","meal"),
+      E("dinner","19:10","20:00","Ужин","","meal"),
+      E("free3","20:00","21:40","Свободный вечер","","rest"),
+      E("prep","21:40","22:00","Подготовка к понедельнику","Одежда, сумка, план на день открыт в этой странице. Без повторения тем.","home"),
+      E("sleep","22:30","23:00","Отбой","Телефон на зарядку, свет приглушить, сон в 23:00.","sleep")
+    ];
+  }
+  ev.push(
+    E("wake","06:30","06:40","Подъём","Стакан воды, проветрить комнату, свет на полную.","body"),
+    E("warm","06:40","07:00","Разминка","15 минут зарядки и 5 минут растяжки.","body"),
+    E("shower","07:00","07:20","Душ и сборы","","body"),
+    E("dogpack1","07:20","07:30","Собрать собаку","Шлейка, пакеты, вода.","dog"),
+    E("dog1","07:30","08:30","Утренний выгул, 1 час","Выгул и прогулка. Телефон в кармане, без учёбы.","dog"),
+    E("cookb","08:30","09:00","Готовка завтрака","","meal"),
+    E("break","09:00","09:35","Завтрак","Не торопись, без телефона и конспектов.","meal")
+  );
+  var rv=(opts&&opts.norev)?[]:reviewsN(d);
+  if(ty==="mock"){
+    var M=MOCKSN[diffDays(MOCK0,d)%14];
+    ev.push(E("rev","09:35","09:45","Подготовка к пробнику","Просмотри вкладку «Ошибки» по этому предмету. Новых тем сегодня нет.","rev"));
+    ev.push(E("mock","09:45",M[2],"Пробник: "+M[0],"Вариант с сайта ФИПИ или из твоих учебников. Как на экзамене: "+M[3]+", бланки, без телефона, без подсказок, черновик отдельно. Время засекай.","mock"));
+    ev.push(E("mbreak",M[2],"14:00","Перерыв","Вода, проветрить, пройтись по квартире. Ответы пока не смотри.","rest"));
+    ev.push(E("cookl","14:00","14:30","Готовка обеда","","meal"));
+    ev.push(E("lunch","14:30","15:15","Обед","","meal"));
+    ev.push(E("home","15:15","15:30","Бытовые дела",ERR[dw],"home"));
+    ev.push(E("mreview","15:30","17:20","Проверка и разбор","Проверь по критериям ФИПИ, посчитай первичные и тестовые баллы, внеси баллы во вкладку «Баллы». Каждую ошибку запиши во вкладке «Ошибки» с причиной.","mock"));
+    ev.push(E("mrest","17:20","17:30","Отдых","","rest"));
+  } else {
+    var ms=MAINS[dw],sat=(dw===6);
+    var ts=function(o){return o.t+(o.of>1?" (занятие "+o.n+" из "+o.of+")":"")};
+    var blk=function(id,a,b,t,desc,sk){var e=E(id,a,b,t,desc,SUBS[sk].c);e.sk=sk;e.tp=topicN(sk,d).t;return e};
+    var B1,B2,B3,TT;
+    if(ms==="math"){
+      var tA=topicN("mathA",d),tB=topicN("mathB",d);
+      B1=function(a,b){return blk("s1",a,b,"Математика, часть 1: урок и задачи",ts(tA)+HOW,"mathA")};
+      B2=function(a,b){return blk("s2",a,b,"Математика, часть 2: урок и разбор",ts(tB)+HOW,"mathB")};
+      B3=function(a,b){return blk("s3",a,b,"Закрепление: задачи в приложении","По темам «"+tA.t+"» и «"+tB.t+"» реши 8–10 задач в приложении. Таймер, без подсказок.","mathA")};
+      TT="Тест в приложении по теме части 1: «"+tA.t+"». Таймер 45 минут, без подсказок.";
+    } else if(ms==="bio"){
+      var tb=topicN("bio",d);
+      B1=function(a,b){return blk("s1",a,b,"Биология: урок и конспект",ts(tb)+" Посмотри урок на YouTube и сделай конспект: схемы, термины, определения.","bio")};
+      B2=function(a,b){return blk("s2",a,b,"Биология: учебник и схемы","Тема «"+tb.t+"». Прочитай раздел в приложении с учебниками, перерисуй схемы, выпиши термины.","bio")};
+      B3=function(a,b){return blk("s3",a,b,"Биология: вопросы и карточки","Ответь на вопросы по теме «"+tb.t+"» без конспекта, сделай карточки с терминами.","bio")};
+      TT="Тест в приложении по теме: «"+tb.t+"». Таймер 45 минут, без подсказок.";
+    } else {
+      var tr=topicN("rus",d);
+      B1=function(a,b){return blk("s1",a,b,"Русский язык: урок и правила",ts(tr)+" Посмотри урок на YouTube и сделай конспект: правила и исключения.","rus")};
+      B2=function(a,b){return blk("s2",a,b,"Русский язык: упражнения","Тема «"+tr.t+"». Упражнения на правило в приложении с учебниками.","rus")};
+      B3=function(a,b){return blk("s3",a,b,"Русский язык: задания как на ЕГЭ","Задания по теме «"+tr.t+"» в формате ЕГЭ, с таймером.","rus")};
+      TT="Тест в приложении по теме: «"+tr.t+"». Таймер 45 минут, без подсказок.";
+    }
+    var revE=function(a,b){return E("rev",a,b,"Повторение другого предмета","Темы других предметов, которые ты уже прошла и отметила. На каждую 5 минут: вспомни главное без конспекта, потом проверь. Не вспомнила, запиши во вкладку «Ошибки» с причиной «Забыла формулу или правило».","rev",rv)};
+    var testE=function(a,b){return E("test",a,b,"Тест по теме дня",TT,"test")};
+    var fixE=function(a,b){return E("tfix",a,b,"Разбор ошибок теста","Каждую ошибку запиши во вкладке «Ошибки»: тема, причина, как правильно.","test")};
+    ev.push(B1("09:35","11:05"),E("br1","11:05","11:20","Перерыв","Вода, окно, без телефона.","rest"));
+    if(!sat){
+      ev.push(B2("11:20","12:35"),E("cookl","12:35","13:05","Готовка обеда","","meal"),E("lunch","13:05","13:50","Обед","","meal"),E("home","13:50","14:20","Бытовые дела",ERR[dw],"home"));
+      if(ty==="essay"){
+        var es=E("essay","14:20","15:50","Сочинение (ежемесячное)","Полное сочинение по тексту ФИПИ из банка, 80 минут по таймеру. Ежедневный тест сегодня заменён сочинением.","rus");es.sk="rus";
+        ev.push(es,E("br3","15:50","16:05","Перерыв","","rest"),revE("16:05","16:50"),E("echeck","16:50","17:30","Самопроверка сочинения","Пройди по критериям К1–К10, отметь, где потеряла баллы.","rus"));
+      } else {
+        ev.push(B3("14:20","15:20"),E("br3","15:20","15:35","Перерыв","Пройтись по квартире, размять шею и плечи.","rest"),revE("15:35","16:20"),testE("16:20","17:05"),fixE("17:05","17:30"));
+      }
+    } else {
+      ev.push(B2("11:20","12:20"),E("cookl","12:20","12:50","Готовка обеда","","meal"),E("lunch","12:50","13:35","Обед","","meal"),E("home","13:35","14:05","Бытовые дела",ERR[dw],"home"),
+        revE("14:05","14:50"),testE("14:50","15:35"),fixE("15:35","16:00"),E("free0","16:00","17:30","Свободное время","Учёба на сегодня закончена.","rest"));
+    }
+  }
+  ev.push(
+    E("dogpack2","17:30","17:40","Собрать собаку","","dog"),
+    E("dog2","17:40","18:40","Вечерний выгул, 1 час","Предвечерняя прогулка, выгул и воздух.","dog"),
+    E("clean","18:40","19:40","Уборка: не больше часа","Сегодня: "+CHORE[dw]+". Таймер на 60 минут, что не успела, переносится на другой день.","home"),
+    E("cookd","19:40","20:10","Готовка ужина","","meal"),
+    E("dinner","20:10","20:55","Ужин","","meal"),
+    E("book","20:55","21:40","Чтение книги для сочинения","Читай 45 минут. После этого добавь аргумент во вкладке «Книги»: проблема, герой, эпизод или цитата."+BK(),"book"),
+    E("free","21:40","22:10","Свободное время","Парень, сериал, хобби. Без учёбы.","rest")
+  );
+  if(dw===6){
+    ev.push(E("recall","22:10","22:25","Итоги недели","Открой вкладку «Неделя». Выпиши 3 самые слабые темы, они пойдут в повторение на следующей неделе.","rev"),E("wind","22:25","22:40","Подготовка ко сну","Одежда на завтра, сумка, экраны выключить.","body"));
+  } else {
+    ev.push(E("recall","22:10","22:20","Вечерний мини-повтор","Закрой конспекты и вспомни по памяти, что учила сегодня. 10 минут.","rev"),E("wind","22:20","22:40","Подготовка ко сну","Одежда на завтра, сумка, экраны выключить.","body"));
+  }
+  ev.push(E("sleep","22:40","23:00","Отбой","Телефон на зарядку, свет приглушить, сон в 23:00.","sleep"));
+  return ev;
+}
+function buildDay(d,opts){return d<NEW?buildDayOld(d):buildDayN(d,opts)}
+function tailsN(){
+  var out=[],t0=today(),x=NEW;
+  while(x<t0){
+    var ty=dayType(x);
+    if(ty==="study"||ty==="essay"){
+      buildDayN(x,{norev:true}).forEach(function(e){
+        if((e.id==="s1"||e.id==="s2"||e.id==="s3"||e.id==="essay")&&!gone(x,e.id)){var sk=e.sk||"rus";out.push({d:x,id:e.id,s:sk,t:e.tp||"Сочинение (ежемесячное)",tag:SUBS[sk].n,b:e.t})}
+      });
+    } else if(ty==="mock"&&!gone(x,"mock")){
+      out.push({d:x,id:"mock",s:"rus",t:"Пробник: "+MOCKSN[diffDays(MOCK0,x)%14][0],tag:"Пробник"});
+    }
+    x=addDays(x,1);
+  }
+  return out;
+}
+function tails(){return tailsOld().concat(tailsN())}
+
 /* ---------- storage ---------- */
 var mem={};
 function load(){try{var r=localStorage.getItem("ege27-done");if(r)mem=JSON.parse(r)||{}}catch(e){}}
 function save(){try{localStorage.setItem("ege27-done",JSON.stringify(mem))}catch(e){}}
 function isDone(d,id){var m=mem[key(d)];return !!(m&&m[id])}
 function toggle(d,id){var k=key(d);mem[k]=mem[k]||{};if(mem[k][id])delete mem[k][id];else mem[k][id]=1;save()}
-function countDone(d){var evs=buildDay(d),n=0;evs.forEach(function(e){if(isDone(d,e.id))n++});return [n,evs.length]}
+function countDone(d){var evs=buildDay(d,{norev:true}),n=0;evs.forEach(function(e){if(isDone(d,e.id))n++});return [n,evs.length]}
 
 /* ---------- views ---------- */
 var CATN={math:"Математика",bio:"Биология",rus:"Русский",test:"Тест",book:"Книга",rev:"Повтор",mock:"Пробник",dog:"Собака",home:"Быт",meal:"Еда",rest:"Отдых",body:"Утро",sleep:"Сон"};
@@ -449,10 +643,11 @@ function viewDay(){
     '<button class="btn" data-act="prev" aria-label="Предыдущий день">←</button>'+
     '<button class="btn" data-act="today">Сегодня</button>'+
     '<button class="btn" data-act="next" aria-label="Следующий день">→</button></div></div>';
-  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px">'+(isToday?'<span class="chip" style="background:var(--accent);color:var(--on-accent)">Сегодня</span>':'')+'<span class="chip">'+typeLabel[ty]+'</span><span class="chip ph">'+PHASE_NAME[phaseOf(d)]+'</span></div>';
+  h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 16px">'+(isToday?'<span class="chip" style="background:var(--accent);color:var(--on-accent)">Сегодня</span>':'')+'<span class="chip">'+typeLabel[ty]+'</span>'+((d>=NEW&&(ty==="study"||ty==="essay"))?'<span class="chip">Предмет дня: '+SUBJ_NAME[mainSub(d)]+'</span>':'')+'<span class="chip ph">'+PHASE_NAME[phaseOf(d)]+'</span></div>';
   if(ty==="mock") h+='<div class="note"><b>Сегодня пробник.</b> Новые темы не идут, их место занимает экзаменационная работа и разбор. Темы вернутся завтра.</div>';
   if(ty==="essay") h+='<div class="note"><b>Первая среда месяца: сочинение.</b> Оно заменяет ежедневный тест.</div>';
-  if(ty==="study"&&d.getDay()===6) h+='<div class="note rest"><b>Суббота: сокращённый день.</b> Каждый предмет идёт в уменьшенном объёме, учёба заканчивается в 15:30.</div>';
+  if(ty==="study"&&d.getDay()===6) h+=d<NEW?'<div class="note rest"><b>Суббота: сокращённый день.</b> Каждый предмет идёт в уменьшенном объёме, учёба заканчивается в 15:30.</div>':'<div class="note rest"><b>Суббота: сокращённый день.</b> Учёба заканчивается в 16:00, дальше свободное время.</div>';
+  if(d>=NEW&&(ty==="study"||ty==="essay")) h+='<div class="note rest">Сегодня один предмет: <b>'+SUBJ_NAME[mainSub(d)]+'</b>. После основной учёбы идёт повторение тем другого предмета.</div>';
   if(ty==="rest") h+='<div class="note rest"><b>Выходной.</b> Учёбы нет. Остаётся только книга, и читать её можно сколько хочется.</div>';
   var prevM = diffDays(MOCK0,d)>=0 && diffDays(MOCK0,d)%14===4;
   if(prevM) h+='<div class="note"><b>После пробников.</b> Добавь к разбору ошибок 20 минут: выбери 3 повторяющиеся причины потери баллов и составь по ним план на неделю.</div>';
@@ -462,7 +657,7 @@ function viewDay(){
     var now=isToday&&nowM>=toM(e.a)&&nowM<toM(e.b); if(now)cls+=" now";
     var x="";
     if(e.x&&e.x.length){x='<div class="extra">'+e.x.map(function(r){return '<div class="rv"><em>'+r.l.join(" · ")+'</em><div>'+r.t+' <span class="s">'+SUBS[r.s].n+'</span></div></div>'}).join("")+'</div>'}
-    else if(e.id==="rev"&&ty!=="mock") x='<div class="extra"><div class="rv muted small">Пока повторять нечего. Здесь появятся темы, которые ты уже отметила галочкой.</div></div>';
+    else if(e.id==="rev"&&ty!=="mock") x='<div class="extra"><div class="rv muted small">Пока повторять нечего. Сюда придут пройденные и отмеченные темы других предметов.</div></div>';
     h+='<div class="'+cls+'" data-id="'+e.id+'" role="button" tabindex="0" aria-pressed="'+done+'">'+
       '<div class="tm">'+e.a+'<small>'+e.b+'</small></div>'+
       '<div><h4><span class="t">'+e.t+'</span>'+(e.c&&CATN[e.c]?'<span class="pill c-'+e.c+'">'+CATN[e.c]+'</span>':'')+(now?'<span class="pill" style="--c:var(--accent)">сейчас</span>':'')+'</h4>'+
@@ -474,7 +669,7 @@ function viewDay(){
   var tcount=tails().length;
   if(tcount) h+='<div class="panel"><h3>Хвосты</h3><div class="big">'+tcount+'</div><div class="small muted">Непройденные темы прошлых дней.</div><button class="btn" style="margin-top:10px" data-view="tails">Открыть</button></div>';
   if(ty==="study"||ty==="essay"){
-    h+='<div class="panel"><h3>Темы дня</h3><div class="focus">'+SKEYS.map(function(s){var o=topic(s,d);
+    h+='<div class="panel"><h3>Темы дня</h3><div class="focus">'+(d<NEW?SKEYS:SUBJ_STREAMS[mainSub(d)]).map(function(s){var o=topicAny(s,d);
       return '<div><span class="dot" style="background:var(--'+SUBS[s].c+')"></span><span><small>'+SUBS[s].n+'</small><b>'+o.t+'</b>'+(o.of>1?'<small>день '+o.n+' из '+o.of+'</small>':'')+'</span></div>'}).join("")+'</div></div>';
   }
   var nm=nextOf(d,"mock"), ne=nextOf(d,"essay"), left=diffDays(d,EXAM);
@@ -495,8 +690,8 @@ function viewWeek(){
     if(x<START){h+='<div class="wd"><div class="dn">'+WDS[x.getDay()]+', '+fmtS(x)+'<small>До старта</small></div><ul><li class="muted">План начинается '+fmt(START)+'.</li></ul><div class="pc"></div></div>';continue}
     var ty=dayType(x), dn=countDone(x), pc=Math.round(dn[0]/dn[1]*100), li="";
     if(ty==="study"||ty==="essay"){
-      li=SKEYS.map(function(s){return '<li><span>'+SUBS[s].n+'</span>'+topic(s,x).t+'</li>'}).join("");
-      li+= ty==="essay" ? '<li><span>Вместо теста</span>Сочинение</li>' : '<li><span>Тест по теме</span>'+TEST[x.getDay()][1]+'</li>';
+      li=(x<NEW?SKEYS:SUBJ_STREAMS[mainSub(x)]).map(function(s){return '<li><span>'+SUBS[s].n+'</span>'+topicAny(s,x).t+'</li>'}).join("");
+      li+= ty==="essay" ? '<li><span>Вместо теста</span>Сочинение</li>' : (x<NEW?'<li><span>Тест по теме</span>'+TEST[x.getDay()][1]+'</li>':'<li><span>Тест по теме</span>'+SUBJ_NAME[mainSub(x)]+'</li><li><span>Повторение</span>другой предмет</li>');
     } else if(ty==="mock") li='<li><span>Пробник</span>'+MOCKS[diffDays(MOCK0,x)%14][0]+'</li><li><span>После</span>Разбор ошибок</li>';
     else li='<li>Учёбы нет. Книга и отдых.</li>';
     h+='<button class="wd'+(key(x)===tk?" today":"")+'" data-date="'+key(x)+'"><div class="dn">'+WDS[x.getDay()]+', '+fmtS(x)+'<small>'+typeLabel[ty]+'</small></div><ul>'+li+'</ul><div class="pc">'+(dn[0]?pc+"%":"")+'</div></button>';
@@ -509,34 +704,32 @@ function viewTails(){
   if(!ts.length) return h+'<div class="panel"><b>Хвостов нет.</b><div class="small muted">Всё за прошедшие дни отмечено.</div></div>';
   h+='<div class="tl">';
   ts.forEach(function(o){var k=key(o.d)+"|"+o.id;
-    h+='<div class="row tail"><div class="tm">'+fmtS(o.d)+'<small>'+WDS[o.d.getDay()]+'</small></div><div><h4><span class="t">'+o.t+'</span><span class="pill c-'+SUBS[o.s].c+'">'+o.tag+'</span></h4></div><div class="tb"><button class="btn" data-tdone="'+k+'">Готово</button><button class="btn" data-tskip="'+k+'">Не буду</button></div></div>'});
+    h+='<div class="row tail"><div class="tm">'+fmtS(o.d)+'<small>'+WDS[o.d.getDay()]+'</small></div><div><h4><span class="t">'+o.t+'</span><span class="pill c-'+SUBS[o.s].c+'">'+o.tag+'</span>'+(o.b?'<span class="muted small">'+o.b+'</span>':'')+'</h4></div><div class="tb"><button class="btn" data-tdone="'+k+'">Готово</button><button class="btn" data-tskip="'+k+'">Не буду</button></div></div>'});
   return h+'</div>';
 }
 function viewPlan(){
-  var f=S.filter, h='<div class="daybar"><h2>Темы по датам</h2></div><div class="sub">'+
-    [["all","Все"],["mathA","Математика"],["mathB","Математика, часть 2"],["bio","Биология"],["rus","Русский язык"]].map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
+  var f=S.filter, h='<div class="daybar"><h2>Темы по датам</h2></div><p class="small muted" style="margin:-6px 0 14px;max-width:640px">С 13 декабря один предмет в день: пн и чт математика, вт и сб биология, ср и пт русский. «Занятие» это один учебный день предмета. Темы до 13 декабря шли по прежней схеме и здесь не показаны.</p><div class="sub">'+
+    [["all","Все"],["mathA","Математика, часть 1"],["mathB","Математика, часть 2"],["bio","Биология"],["rus","Русский язык"]].map(function(o){return '<button data-filter="'+o[0]+'" aria-pressed="'+(f===o[0])+'">'+o[1]+'</button>'}).join("")+'</div>';
   [1,2].forEach(function(ph){
-    var ps=phaseStart(ph), pe=addDays(ph===1?P2:P3,-1), days=[], x=ps;
-    while(x<=pe){var t=dayType(x);if(t==="study"||t==="essay")days.push(x);x=addDays(x,1)}
     SKEYS.forEach(function(s){
       if(f!=="all"&&f!==s) return;
-      var acc=0, rows="";
-      L[ph][s].forEach(function(it){var a=days[acc],b=days[Math.min(acc+it.d-1,days.length-1)];acc+=it.d;
-        if(a) rows+='<tr><td class="d">'+fmtS(a)+(it.d>1?" – "+fmtS(b):"")+'</td><td>'+it.t+'</td><td class="n">'+it.d+' дн.</td></tr>'});
+      var ses=sessions(ph,SUBJ_OF[s]),dd=allocs(ph,s),acc=0,rows="";
+      LN[ph][s].forEach(function(it,ix){var n=dd[ix],a=ses[acc],b=ses[Math.min(acc+n-1,ses.length-1)];acc+=n;
+        if(a) rows+='<tr><td class="d">'+fmtS(pd(a))+(n>1?" – "+fmtS(pd(b)):"")+'</td><td>'+it.t+'</td><td class="n">'+n+' зан.</td></tr>'});
       h+='<div class="tbl"><h3><span class="pill c-'+SUBS[s].c+'">'+SUBS[s].n+'</span><span class="muted small">'+PHASE_NAME[ph]+'</span></h3><table>'+rows+'</table></div>';
     });
   });
-  h+='<p class="small muted">Фаза 3 (с 1 мая): каждый день вариант или его часть на время и разбор. Тема дня приходит из этого списка автоматически, дни пробников и воскресенья в расчёт не входят.</p>';
+  h+='<p class="small muted">Фаза 3 (с 1 мая): в день своего предмета решаешь вариант или его часть на время и разбираешь ошибки. Занятия, пробники и воскресенья считаются автоматически.</p>';
   return h;
 }
 
 function viewHelp(){return '<div class="help">'+
 '<h2>Как пользоваться</h2><ul><li>Основа подготовки: уроки на YouTube плюс приложение с учебниками по темам. Расписание подсказывает тему дня, а уроки и тесты ты берёшь в своих источниках.</li><li>Открывай вкладку «День» утром и вечером. Нажимай на строку, чтобы отметить дело. Отметки хранятся в этом браузере.</li><li>Вкладка «Неделя» показывает темы всей недели и процент выполнения по дням.</li><li>Вкладка «Темы» это весь список тем по датам до конца мая.</li></ul>'+
-'<h2>Как работают повторения</h2><p>Каждая тема возвращается в блок «Повторение» через 1, 3, 7, 14 и 30 дней после изучения. Страница считает это сама, ничего вручную планировать не нужно.</p><div class="tip">Правило проверки: закрой конспект, за минуту вспомни главное. Если не получилось, запиши тему в тетрадь слабых тем и перечитай.</div>'+
+'<h2>Как работают повторения</h2><p>Каждая тема возвращается через 1, 3, 7, 14 и 30 дней после изучения. С 13 декабря повторение идёт после основной учёбы и берёт темы другого предмета: в математический день повторяешь биологию и русский, и так далее. Если нужный день выпал на твой же предмет, тема переносится на ближайший день другого предмета. Страница считает это сама.</p><div class="tip">Правило проверки: закрой конспект, за минуту вспомни главное. Если не получилось, запиши тему в тетрадь слабых тем и перечитай.</div>'+
 '<h2>Баллы, ошибки, книги, заметки</h2><ul><li><b>Баллы:</b> вноси результат каждого пробника и теста. Страница рисует график и показывает сумму трёх предметов до цели 240.</li><li><b>Ошибки:</b> записывай каждую ошибку с причиной. Страница считает, какие причины и темы повторяются чаще всего. Перед пробниками просматривай этот список вместо новых тем.</li><li><b>Книги:</b> обновляй страницу, до которой дочитала, и добавляй аргументы к проблемам. Следующая книга: «Мастер и Маргарита», в списке есть идеи для аргументов.</li><li><b>Заметки дня:</b> поле под расписанием дня.</li><li><b>Итоги недели:</b> панель вверху вкладки «Неделя».</li></ul><p>Эти данные хранятся только в браузере устройства. Если очистить данные Chrome, они пропадут.</p>'+
 '<h2>Пробники и сочинение</h2><ul><li>Пробник раз в две недели по вариантам с сайта ФИПИ и из твоих учебников: четверг математика, пятница русский, суббота биология. Первый 17–19 декабря. В понедельник после него разбор.</li><li>Сочинение раз в месяц, в первую среду. Оно заменяет тест в этот день.</li></ul>'+
 '<h2>Если день сорвался</h2><p>Блоки математики, биологии и русского, которые ты не отметила, сами попадают во вкладку «Хвосты». Пройдёшь тему позже, нажми «Готово». Не будешь делать, нажми «Не буду». Расписание не сдвигается, хвосты ждут отдельно.</p><p>Повторения строятся только по отмеченным темам. Пока тема в хвостах, она в повторение не попадает.</p><p>Сегодняшний день страница определяет по дате на устройстве.</p>'+
-'<h2>Книга «Почтальонша»</h2><p>Осталось около 185 страниц. При 45 минутах в день и 90 минутах в воскресенье это примерно к 9–10 декабря. После финала перечитай свои заметки по героям и проблемам и подбери следующую книгу для аргументов.</p><h2>Режим</h2><p>Подъём 6:30, отбой в 23:00. Пн–пт учёба около 6 часов чистого времени, суббота короче (до 15:30), уборка до часа, готовка обеда и ужина, две прогулки с собакой, воскресенье свободно от учёбы.</p></div>'}
+'<h2>Книга «Почтальонша»</h2><p>Осталось около 185 страниц. При 45 минутах в день и 90 минутах в воскресенье это примерно к 9–10 декабря. После финала перечитай свои заметки по героям и проблемам и подбери следующую книгу для аргументов.</p><h2>Режим</h2><p>Подъём 6:30, отбой в 23:00. С 13 декабря один предмет в день: пн и чт математика, вт и сб биология, ср и пт русский. Учёба около 5,5 часов: три блока по теме, повторение другого предмета, тест и разбор. Суббота короче (до 16:00). Две прогулки по часу, готовка и еда с запасом времени, уборка до часа, воскресенье свободно от учёбы.</p></div>'}
 
 /* ---------- user data ---------- */
 var DB={scores:[],errors:[],books:[],notes:{},booksInit:0};
@@ -658,11 +851,11 @@ function viewBooks(){
 
 /* ---------- week summary ---------- */
 function weekSummary(mon){
-  var G=[["Учёба",["mA","mB","bio","rus","essay","mock","mreview"]],["Тесты и разбор",["test","tfix"]],["Повторение",["rev","recall"]],["Книга",["book"]],["Режим и быт",["warm","dog1","dog2","clean","home","sleep"]]];
+  var G=[["Учёба",["mA","mB","bio","rus","s1","s2","s3","essay","mock","mreview"]],["Тесты и разбор",["test","tfix"]],["Повторение",["rev","recall"]],["Книга",["book"]],["Режим и быт",["warm","dog1","dog2","clean","home","sleep"]]];
   var tot=G.map(function(){return [0,0]}),t0=today(),days=0,i;
   for(i=0;i<7;i++){
     var x=addDays(mon,i);if(x<START||x>=t0)continue;days++;
-    buildDay(x).forEach(function(e){G.forEach(function(g,gi){if(g[1].indexOf(e.id)>-1){tot[gi][1]++;if(isDone(x,e.id))tot[gi][0]++}})});
+    buildDay(x,{norev:true}).forEach(function(e){G.forEach(function(g,gi){if(g[1].indexOf(e.id)>-1){tot[gi][1]++;if(isDone(x,e.id))tot[gi][0]++}})});
   }
   var h='<div class="panel" style="margin-bottom:14px"><h3>Итоги недели</h3>';
   if(!days)return h+'<div class="small muted">Итоги появятся, когда пройдёт первый день недели.</div></div>';
